@@ -1,7 +1,7 @@
 import {
   adjustSteps,
   parseEntryInput,
-  formatNumber,
+  formatAmount,
   formatTime,
   toLocalDateString,
   validateEntry,
@@ -83,7 +83,7 @@ function EntryForm({ entry, goal }: { entry: DogEntry; goal: DogGoal | null }) {
   const theme = useTheme();
   const unit = goal?.unit ?? '';
   const [loggedAt] = useState(() => new Date(entry.loggedAt));
-  const [value, setValue] = useState(formatNumber(entry.value));
+  const [value, setValue] = useState(formatAmount(entry.value, goal?.unit));
   const [date, setDate] = useState(toLocalDateString(loggedAt));
   const [time, setTime] = useState(formatTime(loggedAt));
   const [note, setNote] = useState(entry.note ?? '');
@@ -96,13 +96,13 @@ function EntryForm({ entry, goal }: { entry: DogEntry; goal: DogGoal | null }) {
   async function save() {
     if (busy) return;
     const input = { value, date, time, note };
-    const found = validateEntry(input);
+    const found = validateEntry(input, new Date(), goal?.unit ?? null);
     setErrors(found);
     setSubmitError(null);
     if (found.value || found.date || found.time || found.note) return;
     setSaving(true);
     try {
-      await updateEntry(entry.id, parseEntryInput(input));
+      await updateEntry(entry.id, parseEntryInput(input, goal?.unit ?? null));
     } catch (e) {
       setSubmitError(e instanceof Error ? e.message : 'Could not save. Try again.');
       setSaving(false);

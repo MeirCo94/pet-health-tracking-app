@@ -1,12 +1,22 @@
 import {
+  convertTimeValue,
+  formatAmount,
   formInputFromGoal,
   formInputFromTemplate,
   GOAL_TEMPLATES,
+  isTimeMeasure,
+  measureOfUnit,
+  parseAmount,
   parseGoalInput,
+  retargetMetric,
+  templateDefaults,
+  templateMeasures,
+  unitForMeasure,
   validateGoal,
   type DogGoal,
   type GoalFormErrors,
   type GoalFormInput,
+  type GoalMeasure,
   type GoalPeriod,
   type GoalSource,
   type GoalStatus,
@@ -23,6 +33,8 @@ const TEMPLATE_OPTIONS = [
   ...GOAL_TEMPLATES.map((t) => ({ value: t.key, label: t.label })),
   { value: CUSTOM, label: 'Custom' },
 ];
+
+const MEASURE_LABELS: Record<GoalMeasure, string> = { times: 'Times', minutes: 'Minutes', hours: 'Hours', other: 'Other' };
 
 const PERIOD_OPTIONS: { value: GoalPeriod; label: string }[] = [
   { value: 'daily', label: 'Per day' },
@@ -76,6 +88,50 @@ export function GoalForm({
     setErrors({});
   }
 
+  const measure = measureOfUnit(form.unit);
+  const startMeasure = initial ? measureOfUnit(initial.unit) : null;
+  const template = !editing ? (GOAL_TEMPLATES.find((t) => t.key === templateKey) ?? null) : null;
+
+  // Which ways of counting are offered. A sample activity lists its own; a custom goal offers all four.
+  // Once activity is logged, only minutes and hours can be switched, because they convert exactly.
+  let measureOptions: GoalMeasure[];
+  if (template && templateMeasures(template).length > 0) measureOptions = templateMeasures(template);
+  else if (template) measureOptions = [];
+  else if (unitLocked) measureOptions = isTimeMeasure(measure) ? ['minutes', 'hours'] : measure === 'times' ? ['times'] : [];
+  else measureOptions = ['times', 'minutes', 'hours', 'other'];
+
+  function pickMeasure(next: GoalMeasure) {
+    if (busy || next === measure) return;
+    setErrors({});
+    setForm((prev) => {
+      const unit = unitForMeasure(next);
+      const metric = retargetMetric(prev.metric, next);
+      const defaults = template ? templateDefaults(template, next) : null;
+      if (defaults) {
+        return {
+          ...prev,
+          unit,
+          metric,
+          target: formatAmount(defaults.target, unit),
+          quickAmount: defaults.quickAmount !== undefined ? formatAmount(defaults.quickAmount, unit) : '',
+        };
+      }
+      if (isTimeMeasure(measure) && isTimeMeasure(next)) {
+        // Minutes and hours are the same thing, so the numbers carry over.
+        const carry = (text: string) => {
+          const value = text.trim() ? parseAmount(text, prev.unit) : null;
+          return value === null ? '' : formatAmount(convertTimeValue(value, measure, next), unit);
+        };
+        return { ...prev, unit, metric, target: carry(prev.target), quickAmount: carry(prev.quickAmount) };
+      }
+      // Counting a different way (for example times instead of minutes): the old numbers no longer mean the same.
+      return { ...prev, unit, metric, target: '', quickAmount: '' };
+    });
+  }
+
+  const convertsOnSave = editing && startMeasure !== null && isTimeMeasure(startMeasure) && isTimeMeasure(measure) && startMeasure !== measure;
+  const hours = measure === 'hours';
+
   async function submit() {
     if (busy) return;
     const found = validateGoal(form);
@@ -116,13 +172,35 @@ export function GoalForm({
         editable={!busy}
       />
 
+      {measureOptions.length > 0 ? (
+        <>
+          <ChoiceGroup
+            label="How do you count it?"
+            options={measureOptions.map((m) => ({ value: m, label: MEASURE_LABELS[m] }))}
+            value={measure}
+            onChange={pickMeasure}
+            disabled={busy}
+          />
+          {convertsOnSave ? (
+            <Text style={{ color: theme.muted, fontSize: 13 }}>
+              Saving converts the target, the usual amount and everything already logged, so nothing is lost.
+            </Text>
+          ) : unitLocked && isTimeMeasure(measure) ? (
+            <Text style={{ color: theme.muted, fontSize: 13 }}>
+              You can switch between minutes and hours at any time. To count another way, add a new goal.
+            </Text>
+          ) : null}
+        </>
+      ) : null}
+
       <TextField
         label="Target (at least)"
         value={form.target}
         onChangeText={(v) => set('target', v)}
-        keyboardType="decimal-pad"
+        keyboardType={hours ? 'numbers-and-punctuation' : 'decimal-pad'}
         autoComplete="off"
-        placeholder="60"
+        placeholder={hours ? '1:00' : measure === 'times' ? '2' : '60'}
+        hint={hours ? 'Hours and minutes, like 1:30.' : undefined}
         error={errors.target}
         editable={!busy}
       />
@@ -131,25 +209,27 @@ export function GoalForm({
         label="Usual amount (optional)"
         value={form.quickAmount}
         onChangeText={(v) => set('quickAmount', v)}
-        keyboardType="decimal-pad"
+        keyboardType={hours ? 'numbers-and-punctuation' : 'decimal-pad'}
         autoComplete="off"
-        placeholder="30"
+        placeholder={hours ? '0:30' : measure === 'times' ? '1' : '30'}
         error={errors.quickAmount}
         hint="One typical log, such as one walk. It adds a one-tap button on your dog's page. Leave empty for no button."
         editable={!busy}
       />
 
-      <TextField
-        label="Unit (optional)"
-        value={form.unit}
-        onChangeText={(v) => set('unit', v)}
-        autoCapitalize="none"
-        autoComplete="off"
-        placeholder="minutes"
-        error={errors.unit}
-        hint={unitLocked ? 'The unit cannot change once activity is logged. Add a new goal to use a different unit.' : undefined}
-        editable={!busy && !unitLocked}
-      />
+      {measure === 'other' ? (
+        <TextField
+          label="Unit (optional)"
+          value={form.unit}
+          onChangeText={(v) => set('unit', v)}
+          autoCapitalize="none"
+          autoComplete="off"
+          placeholder="cups"
+          error={errors.unit}
+          hint={unitLocked ? 'The unit cannot change once activity is logged. Add a new goal to use a different unit.' : undefined}
+          editable={!busy && !unitLocked}
+        />
+      ) : null}
 
       <ChoiceGroup label="How often" options={PERIOD_OPTIONS} value={form.period} onChange={(v) => set('period', v)} disabled={busy} />
 

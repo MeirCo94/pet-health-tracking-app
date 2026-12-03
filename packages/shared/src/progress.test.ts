@@ -228,3 +228,27 @@ describe('parseEntryInput', () => {
     expect(parseEntryInput(valid).note).toBeNull();
   });
 });
+
+describe('amounts in hours', () => {
+  const sleep = { id: 'g4', targetValue: 12, unit: 'hours', period: 'daily' as const };
+  const day = (hours: number) => ({ goalId: 'g4', value: hours, loggedAt: at(2026, 10, 25, 8) });
+
+  it('writes progress as h:mm', () => {
+    expect(summarizeGoal(sleep, [day(6.5)], now).text).toBe('6:30 of 12:00 hours today');
+    expect(summarizeGoal(sleep, [day(0.4167), day(0.5)], now).text).toBe('0:55 of 12:00 hours today');
+  });
+
+  it('validates and reads an entry in h:mm', () => {
+    const input = { value: '1:30', date: '2026-11-25', time: '08:00', note: '' };
+    expect(validateEntry(input, now, 'hours')).toEqual({});
+    expect(parseEntryInput(input, 'hours').value).toBe(1.5);
+    expect(validateEntry({ ...input, value: '1:75' }, now, 'hours').value).toMatch(/hours and minutes/);
+    expect(validateEntry({ ...input, value: '0:00' }, now, 'hours').value).toMatch(/more than zero/);
+  });
+
+  it('still reads plain numbers for minutes', () => {
+    const input = { value: '45', date: '2026-11-25', time: '08:00', note: '' };
+    expect(parseEntryInput(input, 'minutes').value).toBe(45);
+    expect(validateEntry({ ...input, value: '1:30' }, now, 'minutes').value).toMatch(/number/);
+  });
+});

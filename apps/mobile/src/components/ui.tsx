@@ -1,5 +1,5 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { adjustValue, formatNumber, parseDate, parseTarget, toLocalDateString } from '@watchdog/shared';
+import { adjustValue, formatAmount, measureOfUnit, parseAmount, parseDate, toLocalDateString } from '@watchdog/shared';
 import { createElement, type ReactNode } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { useTheme } from '../lib/theme';
@@ -271,14 +271,15 @@ export function AmountStepper({
   disabled?: boolean;
 }) {
   const theme = useTheme();
-  const current = parseTarget(value) ?? 0;
+  const current = parseAmount(value, unit) ?? 0;
   const step = steps[0] ?? 1;
-  const change = (delta: number) => onChange(formatNumber(adjustValue(current, delta)));
+  const change = (delta: number) => onChange(formatAmount(adjustValue(current, delta), unit));
+  const shown = (amount: number) => formatAmount(amount, unit);
   const round = (kind: 'minus' | 'plus', amount: number) => (
     <Pressable
       key={`${kind}${amount}`}
       accessibilityRole="button"
-      accessibilityLabel={`${kind === 'minus' ? 'Subtract' : 'Add'} ${formatNumber(amount)}${unit ? ` ${unit}` : ''}`}
+      accessibilityLabel={`${kind === 'minus' ? 'Subtract' : 'Add'} ${shown(amount)}${unit ? ` ${unit}` : ''}`}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={() => change(kind === 'minus' ? -amount : amount)}
@@ -286,7 +287,7 @@ export function AmountStepper({
     >
       <Text style={{ color: kind === 'minus' ? theme.error : theme.info, fontSize: 15, fontWeight: '600' }}>
         {kind === 'minus' ? '−' : '+'}
-        {formatNumber(amount)}
+        {shown(amount)}
       </Text>
     </Pressable>
   );
@@ -298,7 +299,7 @@ export function AmountStepper({
       <View style={styles.stepperRow}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Subtract ${formatNumber(step)}`}
+          accessibilityLabel={`Subtract ${shown(step)}${unit ? ` ${unit}` : ''}`}
           disabled={disabled}
           onPress={() => change(-step)}
           style={styles.stepperButton}
@@ -309,7 +310,7 @@ export function AmountStepper({
           accessibilityLabel={label}
           value={value}
           onChangeText={onChange}
-          keyboardType="decimal-pad"
+          keyboardType={measureOfUnit(unit) === 'hours' ? 'numbers-and-punctuation' : 'decimal-pad'}
           autoComplete="off"
           editable={!disabled}
           style={[
@@ -319,7 +320,7 @@ export function AmountStepper({
         />
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Add ${formatNumber(step)}`}
+          accessibilityLabel={`Add ${shown(step)}${unit ? ` ${unit}` : ''}`}
           disabled={disabled}
           onPress={() => change(step)}
           style={styles.stepperButton}
@@ -327,7 +328,11 @@ export function AmountStepper({
           <Text style={{ color: theme.text, fontSize: 32 }}>+</Text>
         </Pressable>
       </View>
-      {unit ? <Text style={{ color: theme.muted, fontSize: 14, textAlign: 'center' }}>{unit}</Text> : null}
+      {unit ? (
+        <Text style={{ color: theme.muted, fontSize: 14, textAlign: 'center' }}>
+          {measureOfUnit(unit) === 'hours' ? 'hours : minutes' : unit}
+        </Text>
+      ) : null}
       <View style={styles.chipRow}>
         {sizes.map((n) => round('minus', n))}
         {ascending.map((n) => round('plus', n))}

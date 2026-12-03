@@ -58,6 +58,19 @@ function toRow(values: GoalValues) {
   };
 }
 
+function normalizeUnit(unit: string | null): string {
+  return (unit ?? '').trim().toLowerCase();
+}
+
+/**
+ * Switches a time goal between minutes and hours. Its target, usual amount and every logged entry are
+ * converted together, so nothing is lost. Run it before saving other changes to the goal.
+ */
+export async function convertGoalTimeUnit(id: string, to: 'minutes' | 'hours'): Promise<void> {
+  const { error } = await supabase.rpc('convert_goal_time_unit', { p_goal: id, p_to: to });
+  if (error) throw new Error(error.message);
+}
+
 /** Active and paused goals for one dog, oldest first. Archived goals are left out. */
 export async function listGoals(dogId: string): Promise<DogGoal[]> {
   const { data, error } = await supabase
@@ -93,7 +106,7 @@ export async function createGoal(dogId: string, values: GoalValues): Promise<Dog
  */
 export async function updateGoal(id: string, values: GoalValues): Promise<DogGoal> {
   const current = await getGoal(id);
-  if (current && (current.unit ?? null) !== (values.unit ?? null) && (await countGoalEntries(id)) > 0) {
+  if (current && normalizeUnit(current.unit) !== normalizeUnit(values.unit) && (await countGoalEntries(id)) > 0) {
     throw new Error('The unit cannot change once activity is logged. Add a new goal with the unit you want instead.');
   }
   const { data, error } = await supabase.from('goals').update(toRow(values)).eq('id', id).select(COLUMNS).single();
