@@ -191,6 +191,9 @@ export default function LogScreen() {
                   {entry.note ? ` · ${entry.note}` : ''}
                 </Text>
               </View>
+              {entry.source === 'manual' ? (
+                <SecondaryButton label="Edit" onPress={() => router.push(`/dogs/${dogId}/entry/${entry.id}`)} disabled={pending} />
+              ) : null}
               <SecondaryButton
                 label={removingId === entry.id ? 'Removing…' : 'Remove'}
                 onPress={() => remove(entry)}

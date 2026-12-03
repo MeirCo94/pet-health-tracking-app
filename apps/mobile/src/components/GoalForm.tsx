@@ -81,7 +81,7 @@ export function GoalForm({
     const found = validateGoal(form);
     setErrors(found);
     setSubmitError(null);
-    if (found.label || found.unit || found.target || found.prescribedBy) return;
+    if (found.label || found.unit || found.target || found.quickAmount || found.prescribedBy) return;
 
     setSaving(true);
     try {
@@ -124,6 +124,18 @@ export function GoalForm({
         autoComplete="off"
         placeholder="60"
         error={errors.target}
+        editable={!busy}
+      />
+
+      <TextField
+        label="Usual amount (optional)"
+        value={form.quickAmount}
+        onChangeText={(v) => set('quickAmount', v)}
+        keyboardType="decimal-pad"
+        autoComplete="off"
+        placeholder="30"
+        error={errors.quickAmount}
+        hint="One typical log, such as one walk. It adds a one-tap button on your dog's page. Leave empty for no button."
         editable={!busy}
       />
 

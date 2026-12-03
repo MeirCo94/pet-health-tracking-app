@@ -6,6 +6,9 @@ import {
   formatNumber,
   formInputFromGoal,
   formInputFromTemplate,
+  adjustSteps,
+  adjustValue,
+  formatQuickLabel,
   GOAL_TEMPLATES,
   parseGoalInput,
   parseTarget,
@@ -34,6 +37,7 @@ describe('formInputFromTemplate', () => {
       metric: 'walk_minutes',
       unit: 'minutes',
       target: '60',
+      quickAmount: '30',
       period: 'daily',
       source: 'self',
       prescribedBy: '',
@@ -133,6 +137,7 @@ describe('parseGoalInput', () => {
       metric: 'walk_minutes',
       unit: 'minutes',
       targetValue: 60,
+      quickAmount: 30,
       period: 'daily',
       source: 'self',
       prescribedBy: null,
@@ -205,6 +210,7 @@ describe('formInputFromGoal', () => {
     metric: 'medication_doses',
     unit: null,
     targetValue: 2.5,
+    quickAmount: null,
     period: 'weekly',
     source: 'vet',
     prescribedBy: 'Dr. Lee',
@@ -221,6 +227,7 @@ describe('formInputFromGoal', () => {
       metric: 'medication_doses',
       unit: '',
       target: '2.5',
+      quickAmount: '',
       period: 'weekly',
       source: 'vet',
       prescribedBy: 'Dr. Lee',
@@ -232,5 +239,64 @@ describe('formInputFromGoal', () => {
     const input = formInputFromGoal(saved);
     expect(validateGoal(input)).toEqual({});
     expect(parseGoalInput(input)).toMatchObject({ metric: 'medication_doses', targetValue: 2.5, prescribedBy: 'Dr. Lee', status: 'paused' });
+  });
+});
+
+describe('usual amount', () => {
+  it('is optional and empty means no quick button', () => {
+    expect(validateGoal({ ...valid, quickAmount: '' })).toEqual({});
+    expect(parseGoalInput({ ...valid, quickAmount: '  ' }).quickAmount).toBeNull();
+  });
+
+  it('reads a number, including a decimal comma', () => {
+    expect(parseGoalInput({ ...valid, quickAmount: '25' }).quickAmount).toBe(25);
+    expect(parseGoalInput({ ...valid, quickAmount: '0,5' }).quickAmount).toBe(0.5);
+  });
+
+  it('rejects text, zero and huge numbers', () => {
+    expect(validateGoal({ ...valid, quickAmount: 'abc' }).quickAmount).toMatch(/number/);
+    expect(validateGoal({ ...valid, quickAmount: '0' }).quickAmount).toMatch(/more than zero/);
+    expect(validateGoal({ ...valid, quickAmount: '1000001' }).quickAmount).toMatch(/too large/);
+  });
+
+  it('starts from the template and round-trips a saved goal', () => {
+    expect(formInputFromTemplate(walk).quickAmount).toBe('30');
+    expect(formInputFromTemplate(GOAL_TEMPLATES.find((t) => t.key === 'steps')!).quickAmount).toBe('');
+    expect(formInputFromTemplate(null).quickAmount).toBe('');
+  });
+});
+
+describe('formatQuickLabel', () => {
+  it('shortens minutes and hours', () => {
+    expect(formatQuickLabel({ quickAmount: 30, unit: 'minutes' })).toBe('+30 min');
+    expect(formatQuickLabel({ quickAmount: 0.5, unit: 'hours' })).toBe('+0.5 hr');
+  });
+
+  it('uses the singular for one and the plain unit otherwise', () => {
+    expect(formatQuickLabel({ quickAmount: 1, unit: 'meals' })).toBe('+1 meal');
+    expect(formatQuickLabel({ quickAmount: 2, unit: 'meals' })).toBe('+2 meals');
+    expect(formatQuickLabel({ quickAmount: 1500, unit: 'steps' })).toBe('+1,500 steps');
+  });
+
+  it('works without a unit and gives null without an amount', () => {
+    expect(formatQuickLabel({ quickAmount: 3, unit: null })).toBe('+3');
+    expect(formatQuickLabel({ quickAmount: null, unit: 'minutes' })).toBeNull();
+  });
+});
+
+describe('adjustSteps and adjustValue', () => {
+  it('suits the step sizes to the unit', () => {
+    expect(adjustSteps('minutes')).toEqual([15, 30]);
+    expect(adjustSteps('Hours')).toEqual([0.5, 1]);
+    expect(adjustSteps('steps')).toEqual([500, 1000]);
+    expect(adjustSteps('doses')).toEqual([1]);
+    expect(adjustSteps(null)).toEqual([1]);
+  });
+
+  it('adds and subtracts without float noise, never below zero or above the maximum', () => {
+    expect(adjustValue(30, 15)).toBe(45);
+    expect(adjustValue(0.1, 0.2)).toBe(0.3);
+    expect(adjustValue(10, -30)).toBe(0);
+    expect(adjustValue(999_999, 30)).toBe(1_000_000);
   });
 });

@@ -9,6 +9,7 @@ interface GoalRow {
   metric: string;
   unit: string | null;
   target_value: number | string;
+  quick_amount: number | string | null;
   period: GoalPeriod;
   source: GoalSource;
   prescribed_by: string | null;
@@ -20,7 +21,7 @@ interface GoalRow {
 }
 
 const COLUMNS =
-  'id, dog_id, label, metric, unit, target_value, period, source, prescribed_by, start_date, end_date, status, created_at, updated_at';
+  'id, dog_id, label, metric, unit, target_value, quick_amount, period, source, prescribed_by, start_date, end_date, status, created_at, updated_at';
 
 function toGoal(row: GoalRow): DogGoal {
   return {
@@ -31,6 +32,7 @@ function toGoal(row: GoalRow): DogGoal {
     unit: row.unit,
     // numeric columns can arrive as strings, so convert explicitly
     targetValue: Number(row.target_value),
+    quickAmount: row.quick_amount === null ? null : Number(row.quick_amount),
     period: row.period,
     source: row.source,
     prescribedBy: row.prescribed_by,
@@ -48,6 +50,7 @@ function toRow(values: GoalValues) {
     metric: values.metric,
     unit: values.unit,
     target_value: values.targetValue,
+    quick_amount: values.quickAmount,
     period: values.period,
     source: values.source,
     prescribed_by: values.prescribedBy,

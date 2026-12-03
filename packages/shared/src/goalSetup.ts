@@ -11,6 +11,8 @@ export interface DogGoal {
   metric: string;
   unit: string | null;
   targetValue: number;
+  /** One typical log, for the one-tap button. Null when the goal has no quick button. */
+  quickAmount: number | null;
   period: GoalPeriod;
   source: GoalSource;
   prescribedBy: string | null;
@@ -27,6 +29,8 @@ export interface GoalFormInput {
   metric: string;
   unit: string;
   target: string;
+  /** Usual amount for the one-tap button. Empty means none. */
+  quickAmount: string;
   period: GoalPeriod;
   source: GoalSource;
   prescribedBy: string;
@@ -39,6 +43,7 @@ export interface GoalValues {
   metric: string;
   unit: string | null;
   targetValue: number;
+  quickAmount: number | null;
   period: GoalPeriod;
   source: GoalSource;
   prescribedBy: string | null;
@@ -49,6 +54,7 @@ export interface GoalFormErrors {
   label?: string;
   unit?: string;
   target?: string;
+  quickAmount?: string;
   prescribedBy?: string;
 }
 
@@ -59,16 +65,18 @@ export interface GoalTemplate {
   metric: string;
   unit: string;
   defaultTarget: number;
+  /** Starting usual amount for the one-tap button. Left out when amounts vary too much. */
+  defaultQuickAmount?: number;
   period: GoalPeriod;
 }
 
 export const GOAL_TEMPLATES: readonly GoalTemplate[] = [
-  { key: 'walk', label: 'Daily walk', metric: 'walk_minutes', unit: 'minutes', defaultTarget: 60, period: 'daily' },
+  { key: 'walk', label: 'Daily walk', metric: 'walk_minutes', unit: 'minutes', defaultTarget: 60, defaultQuickAmount: 30, period: 'daily' },
   { key: 'steps', label: 'Daily steps', metric: 'steps', unit: 'steps', defaultTarget: 8000, period: 'daily' },
-  { key: 'play', label: 'Active play', metric: 'play_minutes', unit: 'minutes', defaultTarget: 30, period: 'daily' },
+  { key: 'play', label: 'Active play', metric: 'play_minutes', unit: 'minutes', defaultTarget: 30, defaultQuickAmount: 15, period: 'daily' },
   { key: 'sleep', label: 'Sleep', metric: 'sleep_hours', unit: 'hours', defaultTarget: 12, period: 'daily' },
-  { key: 'meals', label: 'Meals', metric: 'meals', unit: 'meals', defaultTarget: 2, period: 'daily' },
-  { key: 'medication', label: 'Medication doses', metric: 'medication_doses', unit: 'doses', defaultTarget: 1, period: 'daily' },
+  { key: 'meals', label: 'Meals', metric: 'meals', unit: 'meals', defaultTarget: 2, defaultQuickAmount: 1, period: 'daily' },
+  { key: 'medication', label: 'Medication doses', metric: 'medication_doses', unit: 'doses', defaultTarget: 1, defaultQuickAmount: 1, period: 'daily' },
 ] as const;
 
 export const MAX_GOAL_LABEL_LENGTH = 80;
@@ -94,6 +102,7 @@ export function formInputFromTemplate(template: GoalTemplate | null): GoalFormIn
     metric: template?.metric ?? '',
     unit: template?.unit ?? '',
     target: template ? String(template.defaultTarget) : '',
+    quickAmount: template?.defaultQuickAmount !== undefined ? String(template.defaultQuickAmount) : '',
     period: template?.period ?? 'daily',
     source: 'self',
     prescribedBy: '',
@@ -108,6 +117,7 @@ export function formInputFromGoal(goal: DogGoal): GoalFormInput {
     metric: goal.metric,
     unit: goal.unit ?? '',
     target: String(goal.targetValue),
+    quickAmount: goal.quickAmount === null ? '' : String(goal.quickAmount),
     period: goal.period,
     source: goal.source,
     prescribedBy: goal.prescribedBy ?? '',
@@ -168,6 +178,13 @@ export function validateGoal(input: GoalFormInput): GoalFormErrors {
   else if (target <= 0) errors.target = 'The target must be more than zero.';
   else if (target > MAX_GOAL_TARGET) errors.target = 'That number is too large.';
 
+  if (input.quickAmount.trim().length > 0) {
+    const quick = parseTarget(input.quickAmount);
+    if (quick === null) errors.quickAmount = 'Enter a number, for example 30, or leave it empty.';
+    else if (quick <= 0) errors.quickAmount = 'The usual amount must be more than zero.';
+    else if (quick > MAX_GOAL_TARGET) errors.quickAmount = 'That number is too large.';
+  }
+
   if (input.source === 'vet' && prescribedBy.length > MAX_PRESCRIBER_LENGTH) {
     errors.prescribedBy = `Use ${MAX_PRESCRIBER_LENGTH} characters or fewer.`;
   }
@@ -185,6 +202,7 @@ export function parseGoalInput(input: GoalFormInput): GoalValues {
     metric: input.metric.trim() || customMetricFor(label),
     unit: unit.length > 0 ? unit : null,
     targetValue: parseTarget(input.target) ?? 0,
+    quickAmount: input.quickAmount.trim().length > 0 ? parseTarget(input.quickAmount) : null,
     period: input.period,
     source: input.source,
     // The database only allows a prescriber on vet-set goals.
@@ -216,4 +234,41 @@ export function formatGoalTarget(goal: Pick<DogGoal, 'targetValue' | 'unit' | 'p
 export function describeGoalSource(goal: Pick<DogGoal, 'source' | 'prescribedBy'>): string {
   if (goal.source === 'self') return 'Set by you';
   return goal.prescribedBy ? `Set by your vet (${goal.prescribedBy})` : 'Set by your vet';
+}
+
+const SHORT_UNITS: Record<string, string> = { minutes: 'min', minute: 'min', hours: 'hr', hour: 'hr' };
+
+/** The one-tap button's label, such as "+30 min" or "+1 meal". Null when the goal has no usual amount. */
+export function formatQuickLabel(goal: Pick<DogGoal, 'quickAmount' | 'unit'>): string | null {
+  if (goal.quickAmount === null) return null;
+  const amount = formatNumber(goal.quickAmount);
+  if (!goal.unit) return `+${amount}`;
+  const unit = SHORT_UNITS[goal.unit.toLowerCase()] ?? (goal.quickAmount === 1 ? singular(goal.unit) : goal.unit);
+  return `+${amount} ${unit}`;
+}
+
+/**
+ * Sizes for the edit screen's adjust buttons ("-30", "-15", "+15", "+30" for minutes). Chosen by unit so
+ * the buttons suit the amount; the first size is also the stepper's step.
+ */
+export function adjustSteps(unit: string | null): number[] {
+  switch ((unit ?? '').toLowerCase()) {
+    case 'minutes':
+    case 'minute':
+      return [15, 30];
+    case 'hours':
+    case 'hour':
+      return [0.5, 1];
+    case 'steps':
+    case 'step':
+      return [500, 1000];
+    default:
+      return [1];
+  }
+}
+
+/** A value moved by `delta`, kept to two decimals and never below zero or above the largest allowed number. */
+export function adjustValue(value: number, delta: number): number {
+  const next = Math.round((value + delta) * 100) / 100;
+  return Math.min(MAX_GOAL_TARGET, Math.max(0, next));
 }

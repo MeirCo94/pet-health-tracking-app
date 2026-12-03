@@ -1,5 +1,5 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { parseDate, toLocalDateString } from '@watchdog/shared';
+import { adjustValue, formatNumber, parseDate, parseTarget, toLocalDateString } from '@watchdog/shared';
 import { createElement, type ReactNode } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { useTheme } from '../lib/theme';
@@ -249,7 +249,108 @@ export function ProgressBar({ percent, met = false, label }: { percent: number; 
   );
 }
 
+/**
+ * An amount with minus and plus buttons and a row of adjust chips (for example -30, -15, +15, +30 minutes).
+ * The amount stays typeable. `steps` are the chip sizes; the smallest is also the minus and plus step.
+ */
+export function AmountStepper({
+  label,
+  value,
+  onChange,
+  steps,
+  unit,
+  error,
+  disabled = false,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  steps: number[];
+  unit: string;
+  error?: string;
+  disabled?: boolean;
+}) {
+  const theme = useTheme();
+  const current = parseTarget(value) ?? 0;
+  const step = steps[0] ?? 1;
+  const change = (delta: number) => onChange(formatNumber(adjustValue(current, delta)));
+  const round = (kind: 'minus' | 'plus', amount: number) => (
+    <Pressable
+      key={`${kind}${amount}`}
+      accessibilityRole="button"
+      accessibilityLabel={`${kind === 'minus' ? 'Subtract' : 'Add'} ${formatNumber(amount)}${unit ? ` ${unit}` : ''}`}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={() => change(kind === 'minus' ? -amount : amount)}
+      style={[styles.chip, { borderColor: theme.border, opacity: disabled ? 0.6 : 1 }]}
+    >
+      <Text style={{ color: kind === 'minus' ? theme.error : theme.info, fontSize: 15, fontWeight: '600' }}>
+        {kind === 'minus' ? '−' : '+'}
+        {formatNumber(amount)}
+      </Text>
+    </Pressable>
+  );
+  const sizes = [...steps].sort((a, b) => b - a);
+  const ascending = [...steps].sort((a, b) => a - b);
+  return (
+    <View style={styles.field}>
+      <Text style={[styles.label, { color: theme.text, textAlign: 'center' }]}>{label}</Text>
+      <View style={styles.stepperRow}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Subtract ${formatNumber(step)}`}
+          disabled={disabled}
+          onPress={() => change(-step)}
+          style={styles.stepperButton}
+        >
+          <Text style={{ color: theme.text, fontSize: 32 }}>−</Text>
+        </Pressable>
+        <TextInput
+          accessibilityLabel={label}
+          value={value}
+          onChangeText={onChange}
+          keyboardType="decimal-pad"
+          autoComplete="off"
+          editable={!disabled}
+          style={[
+            styles.stepperInput,
+            { color: theme.text, borderColor: error ? theme.error : theme.text, backgroundColor: theme.background },
+          ]}
+        />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Add ${formatNumber(step)}`}
+          disabled={disabled}
+          onPress={() => change(step)}
+          style={styles.stepperButton}
+        >
+          <Text style={{ color: theme.text, fontSize: 32 }}>+</Text>
+        </Pressable>
+      </View>
+      {unit ? <Text style={{ color: theme.muted, fontSize: 14, textAlign: 'center' }}>{unit}</Text> : null}
+      <View style={styles.chipRow}>
+        {sizes.map((n) => round('minus', n))}
+        {ascending.map((n) => round('plus', n))}
+      </View>
+      {error ? <Text style={[styles.errorText, { color: theme.error, textAlign: 'center' }]}>{error}</Text> : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  stepperRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16 },
+  stepperButton: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center' },
+  stepperInput: {
+    minWidth: 140,
+    borderWidth: 2,
+    borderRadius: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    fontSize: 36,
+    textAlign: 'center',
+  },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
+  chip: { borderWidth: 1, borderRadius: 10, minHeight: 44, minWidth: 64, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   pickerRow: { alignItems: 'flex-start' },
   track: { height: 8, borderRadius: 4, overflow: 'hidden' },
   button: { minHeight: 48, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },

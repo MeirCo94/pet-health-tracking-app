@@ -1,7 +1,9 @@
-import { describeGoalSource, formatAge, formatGoalTarget, summarizeGoal } from '@watchdog/shared';
+import { describeGoalSource, formatAge, formatGoalTarget, formatNumber, formatQuickLabel, summarizeGoal, type DogGoal } from '@watchdog/shared';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ErrorMessage, PrimaryButton, ProgressBar, SecondaryButton } from '../../../../components/ui';
+import { createEntry, deleteEntry } from '../../../../lib/entries';
 import { useTheme } from '../../../../lib/theme';
 import { useDog } from '../../../../lib/useDogs';
 import { useWeekEntries } from '../../../../lib/useEntries';
@@ -14,6 +16,38 @@ export default function DogScreen() {
   const { dog, loaded, error, reload } = useDog(id);
   const goalList = useGoals(id);
   const weekEntries = useWeekEntries(id);
+  // The last one-tap entry, so it can be edited or undone straight away.
+  const [quick, setQuick] = useState<{ goalId: string; entryId: string } | null>(null);
+  const [quickBusy, setQuickBusy] = useState(false);
+  const [quickError, setQuickError] = useState<string | null>(null);
+
+  async function quickLog(goal: DogGoal) {
+    if (quickBusy || goal.quickAmount === null) return;
+    setQuickBusy(true);
+    setQuickError(null);
+    try {
+      const entry = await createEntry(goal, { value: goal.quickAmount, loggedAt: new Date(), note: null });
+      setQuick({ goalId: goal.id, entryId: entry.id });
+      weekEntries.reload();
+    } catch (e) {
+      setQuickError(e instanceof Error ? e.message : 'Could not save. Try again.');
+    }
+    setQuickBusy(false);
+  }
+
+  async function undoQuick(entryId: string) {
+    if (quickBusy) return;
+    setQuickBusy(true);
+    setQuickError(null);
+    try {
+      await deleteEntry(entryId);
+      setQuick(null);
+      weekEntries.reload();
+    } catch (e) {
+      setQuickError(e instanceof Error ? e.message : 'Could not undo. Try again.');
+    }
+    setQuickBusy(false);
+  }
 
   if (error) {
     return (
@@ -85,6 +119,8 @@ export default function DogScreen() {
         </View>
       ) : null}
 
+      {quickError ? <ErrorMessage>{quickError}</ErrorMessage> : null}
+
       {goalList.goals?.map((goal) => {
         const active = goal.status === 'active';
         const progress = active && weekEntries.entries ? summarizeGoal(goal, weekEntries.entries, weekEntries.now) : null;
@@ -110,10 +146,41 @@ export default function DogScreen() {
               {progress ? `${formatGoalTarget(goal)} · ` : ''}
               {describeGoalSource(goal)}
             </Text>
+            {(() => {
+              // Shows the one-tap entry as it is now, so an edit is reflected and a removal hides it.
+              const last = quick?.goalId === goal.id ? weekEntries.entries?.find((e) => e.id === quick.entryId) : undefined;
+              return last ? (
+                <View style={styles.undoRow}>
+                  <Text style={{ color: theme.info, fontSize: 14, flexShrink: 1 }}>
+                    Logged {formatNumber(last.value)}
+                    {goal.unit ? ` ${goal.unit}` : ''}
+                  </Text>
+                  <Text
+                    accessibilityRole="button"
+                    onPress={() => router.push(`/dogs/${dog.id}/entry/${last.id}`)}
+                    style={[styles.link, { color: theme.primary }]}
+                  >
+                    Edit
+                  </Text>
+                  <Text accessibilityRole="button" onPress={() => undoQuick(last.id)} style={[styles.link, { color: theme.primary }]}>
+                    Undo
+                  </Text>
+                </View>
+              ) : null;
+            })()}
             <View style={styles.actions}>
+              {active && formatQuickLabel(goal) ? (
+                <View style={styles.action}>
+                  <PrimaryButton label={formatQuickLabel(goal) ?? ''} onPress={() => quickLog(goal)} busy={quickBusy} />
+                </View>
+              ) : null}
               {active ? (
                 <View style={styles.action}>
-                  <PrimaryButton label="Log" onPress={() => router.push(`/dogs/${dog.id}/log/${goal.id}`)} />
+                  {formatQuickLabel(goal) ? (
+                    <SecondaryButton label="Log other" onPress={() => router.push(`/dogs/${dog.id}/log/${goal.id}`)} />
+                  ) : (
+                    <PrimaryButton label="Log" onPress={() => router.push(`/dogs/${dog.id}/log/${goal.id}`)} />
+                  )}
                 </View>
               ) : null}
               <View style={styles.action}>
@@ -142,5 +209,7 @@ const styles = StyleSheet.create({
   goalHeader: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
   goalTitle: { fontSize: 17, fontWeight: '600', flexShrink: 1 },
   actions: { flexDirection: 'row', gap: 12 },
+  undoRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  link: { fontSize: 15, fontWeight: '600', paddingVertical: 8 },
   action: { flex: 1 },
 });
