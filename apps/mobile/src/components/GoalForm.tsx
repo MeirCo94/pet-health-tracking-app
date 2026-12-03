@@ -186,7 +186,7 @@ export function GoalForm({
           />
           {convertsOnSave ? (
             <Text style={{ color: theme.muted, fontSize: 13 }}>
-              Saving converts the target, the usual amount and everything already logged, so nothing is lost.
+              Saving converts the target, the expectation and everything already logged, so nothing is lost.
             </Text>
           ) : unitLocked && isTimeMeasure(measure) ? (
             <Text style={{ color: theme.muted, fontSize: 13 }}>
@@ -209,14 +209,14 @@ export function GoalForm({
       />
 
       <TextField
-        label="Usual amount (optional)"
+        label="Expectation (optional)"
         value={form.quickAmount}
         onChangeText={(v) => set('quickAmount', v)}
         keyboardType={hours ? 'numbers-and-punctuation' : 'decimal-pad'}
         autoComplete="off"
         placeholder={hours ? '0:30' : measure === 'times' ? '1' : '30'}
         error={errors.quickAmount}
-        hint="One typical log, such as one walk. It adds a one-tap button on your dog's page. Leave empty for no button."
+        hint="What the quick button logs each tap, such as 30 for one walk. Leave empty for no button."
         editable={!busy}
       />
 

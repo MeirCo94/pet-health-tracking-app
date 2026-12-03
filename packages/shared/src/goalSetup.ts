@@ -225,7 +225,7 @@ export function validateGoal(input: GoalFormInput): GoalFormErrors {
         ? 'Enter hours and minutes, like 0:30, or leave it empty.'
         : 'Enter a number, for example 30, or leave it empty.';
     }
-    else if (quick <= 0) errors.quickAmount = 'The usual amount must be more than zero.';
+    else if (quick <= 0) errors.quickAmount = 'The expectation must be more than zero.';
     else if (quick > MAX_GOAL_TARGET) errors.quickAmount = 'That number is too large.';
   }
 
