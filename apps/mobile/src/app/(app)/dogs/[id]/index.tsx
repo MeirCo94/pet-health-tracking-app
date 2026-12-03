@@ -1,4 +1,4 @@
-import { describeGoalSource, formatAge, formatGoalTarget, formatNumber, formatQuickLabel, summarizeGoal, type DogGoal } from '@watchdog/shared';
+import { describeGoalSource, formatAge, formatGoalTarget, formatNumber, formatQuickLabel, summarizeGoal, wouldCompleteGoal, type DogGoal } from '@watchdog/shared';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -19,10 +19,21 @@ export default function DogScreen() {
   // The last one-tap entry, so it can be edited or undone straight away.
   const [quick, setQuick] = useState<{ goalId: string; entryId: string } | null>(null);
   const [quickBusy, setQuickBusy] = useState(false);
+  // The goal whose one-tap button is waiting for a yes, because that tap would meet the goal.
+  const [confirming, setConfirming] = useState<string | null>(null);
   const [quickError, setQuickError] = useState<string | null>(null);
 
-  async function quickLog(goal: DogGoal) {
+  async function quickLog(goal: DogGoal, confirmed = false) {
     if (quickBusy || goal.quickAmount === null) return;
+    if (!confirmed && weekEntries.entries) {
+      const progress = summarizeGoal(goal, weekEntries.entries, weekEntries.now);
+      if (wouldCompleteGoal(progress, goal.quickAmount)) {
+        setConfirming(goal.id);
+        setQuickError(null);
+        return;
+      }
+    }
+    setConfirming(null);
     setQuickBusy(true);
     setQuickError(null);
     try {
@@ -168,8 +179,23 @@ export default function DogScreen() {
                 </View>
               ) : null;
             })()}
+            {confirming === goal.id ? (
+              <View style={styles.confirm}>
+                <Text style={{ color: theme.text, fontSize: 15 }}>
+                  This will meet {goal.period === 'daily' ? "today's" : "this week's"} goal. Log {formatQuickLabel(goal)}?
+                </Text>
+                <View style={styles.actions}>
+                  <View style={styles.action}>
+                    <PrimaryButton label={`Log ${formatQuickLabel(goal) ?? ''}`} onPress={() => quickLog(goal, true)} busy={quickBusy} />
+                  </View>
+                  <View style={styles.action}>
+                    <SecondaryButton label="Cancel" onPress={() => setConfirming(null)} disabled={quickBusy} />
+                  </View>
+                </View>
+              </View>
+            ) : null}
             <View style={styles.actions}>
-              {active && formatQuickLabel(goal) ? (
+              {active && formatQuickLabel(goal) && confirming !== goal.id ? (
                 <View style={styles.action}>
                   <PrimaryButton label={formatQuickLabel(goal) ?? ''} onPress={() => quickLog(goal)} busy={quickBusy} />
                 </View>
@@ -209,6 +235,7 @@ const styles = StyleSheet.create({
   goalHeader: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
   goalTitle: { fontSize: 17, fontWeight: '600', flexShrink: 1 },
   actions: { flexDirection: 'row', gap: 12 },
+  confirm: { gap: 10 },
   undoRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   link: { fontSize: 15, fontWeight: '600', paddingVertical: 8 },
   action: { flex: 1 },
