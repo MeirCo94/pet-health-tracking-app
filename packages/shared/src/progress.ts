@@ -145,6 +145,14 @@ export function summarizeGoal(
   };
 }
 
+/**
+ * True when adding `amount` would meet a goal that is not met yet. The one-tap button asks before
+ * a tap like this, so a goal is never completed by accident.
+ */
+export function wouldCompleteGoal(progress: Pick<GoalProgress, 'met' | 'total' | 'target'>, amount: number): boolean {
+  return !progress.met && progress.target > 0 && round2(progress.total + amount) >= progress.target;
+}
+
 /** Entries that count toward the goal's current period, newest first. */
 export function entriesInPeriod<T extends Pick<DogEntry, 'goalId' | 'loggedAt'>>(
   goal: Pick<DogGoal, 'id' | 'period'>,

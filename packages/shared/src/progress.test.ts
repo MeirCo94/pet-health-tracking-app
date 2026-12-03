@@ -9,6 +9,7 @@ import {
   periodRange,
   summarizeGoal,
   validateEntry,
+  wouldCompleteGoal,
   type EntryFormInput,
 } from './progress';
 
@@ -250,5 +251,34 @@ describe('amounts in hours', () => {
     const input = { value: '45', date: '2026-11-25', time: '08:00', note: '' };
     expect(parseEntryInput(input, 'minutes').value).toBe(45);
     expect(validateEntry({ ...input, value: '1:30' }, now, 'minutes').value).toMatch(/number/);
+  });
+});
+
+describe('wouldCompleteGoal', () => {
+  const progress = (total: number, target = 60) => ({ total, target, met: total >= target });
+
+  it('is true when the amount alone meets the goal', () => {
+    expect(wouldCompleteGoal(progress(0, 1), 1)).toBe(true);
+    expect(wouldCompleteGoal(progress(0), 60)).toBe(true);
+  });
+
+  it('is true when the amount finishes what is left, even past the target', () => {
+    expect(wouldCompleteGoal(progress(30), 30)).toBe(true);
+    expect(wouldCompleteGoal(progress(45), 30)).toBe(true);
+  });
+
+  it('is false while the goal stays short of the target', () => {
+    expect(wouldCompleteGoal(progress(0), 30)).toBe(false);
+    expect(wouldCompleteGoal(progress(59.98), 0.01)).toBe(false);
+    expect(wouldCompleteGoal(progress(59.99), 0.01)).toBe(true);
+    expect(wouldCompleteGoal(progress(0.1, 0.3), 0.1)).toBe(false);
+  });
+
+  it('is false once the goal is already met, so extra logging is not interrupted', () => {
+    expect(wouldCompleteGoal(progress(60), 30)).toBe(false);
+  });
+
+  it('avoids float noise', () => {
+    expect(wouldCompleteGoal(progress(0.1, 0.3), 0.2)).toBe(true);
   });
 });
