@@ -1,4 +1,5 @@
 import type { Dog, DogValues } from '@watchdog/shared';
+import { removePhotoFiles } from './dogPhotos';
 import { supabase } from './supabase';
 
 interface DogRow {
@@ -7,11 +8,12 @@ interface DogRow {
   name: string;
   breed: string | null;
   birth_date: string | null;
+  photo_path: string | null;
   created_at: string;
   updated_at: string;
 }
 
-const COLUMNS = 'id, owner_id, name, breed, birth_date, created_at, updated_at';
+const COLUMNS = 'id, owner_id, name, breed, birth_date, photo_path, created_at, updated_at';
 
 function toDog(row: DogRow): Dog {
   return {
@@ -20,6 +22,7 @@ function toDog(row: DogRow): Dog {
     name: row.name,
     breed: row.breed,
     birthDate: row.birth_date,
+    photoPath: row.photo_path,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -56,8 +59,11 @@ export async function updateDog(id: string, values: DogValues): Promise<Dog> {
   return toDog(data as DogRow);
 }
 
-/** Also deletes the dog's goals and entries. */
+/** Also deletes the dog's goals and entries, and its photo file. */
 export async function deleteDog(id: string): Promise<void> {
+  // The photo file goes first, so a failure leaves the dog intact to try again.
+  const dog = await getDog(id);
+  if (dog?.photoPath) await removePhotoFiles([dog.photoPath]);
   const { error } = await supabase.from('dogs').delete().eq('id', id);
   if (error) throw new Error(error.message);
 }

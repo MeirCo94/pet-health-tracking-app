@@ -5,6 +5,8 @@ export interface Dog {
   breed: string | null;
   /** Calendar date as YYYY-MM-DD, or null when unknown. */
   birthDate: string | null;
+  /** Where the photo is kept in private storage ("<owner id>/<dog id>"), or null when there is none. */
+  photoPath: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -111,4 +113,33 @@ export function formatAge(birthDate: string | null, today: Date = new Date()): s
   if (months < 1) return 'Under 1 month';
   if (months < 24) return plural(months, 'month');
   return plural(Math.floor(months / 12), 'year');
+}
+
+/** The largest photo file accepted. The storage bucket enforces the same limit. */
+export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+
+export const PHOTO_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'] as const;
+
+/** Where a dog's photo is kept: one file per dog, so a new photo replaces the old one in place. */
+export function dogPhotoPath(ownerId: string, dogId: string): string {
+  return `${ownerId}/${dogId}`;
+}
+
+/** The file type to store a picked photo as. Anything unrecognised is treated as a JPEG. */
+export function photoMimeType(picked: string | null | undefined): (typeof PHOTO_MIME_TYPES)[number] {
+  const lower = (picked ?? '').toLowerCase();
+  return PHOTO_MIME_TYPES.find((t) => t === lower) ?? 'image/jpeg';
+}
+
+/** An error message if the photo cannot be used, or null when it is fine. */
+export function checkPhotoSize(bytes: number): string | null {
+  if (bytes <= 0) return 'That photo could not be read. Choose another.';
+  if (bytes > MAX_PHOTO_BYTES) return 'That photo is larger than 5 MB. Choose a smaller one.';
+  return null;
+}
+
+/** The letter shown in place of a photo: the dog's first letter, in capitals. */
+export function dogInitial(name: string): string {
+  const first = Array.from(name.trim())[0];
+  return first ? first.toLocaleUpperCase() : '?';
 }
