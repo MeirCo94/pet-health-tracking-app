@@ -2,7 +2,9 @@ import { describeGoalSource, formatAge, formatGoalTarget, formatNumber, formatQu
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { DogAvatar } from '../../../../components/DogAvatar';
 import { ErrorMessage, PrimaryButton, ProgressBar, SecondaryButton } from '../../../../components/ui';
+import { chooseAndUploadPhoto, removePhoto, usePhotoUrl } from '../../../../lib/dogPhotos';
 import { createEntry, deleteEntry } from '../../../../lib/entries';
 import { useTheme } from '../../../../lib/theme';
 import { useDog } from '../../../../lib/useDogs';
@@ -22,6 +24,34 @@ export default function DogScreen() {
   // The goal whose one-tap button is waiting for a yes, because that tap would meet the goal.
   const [confirming, setConfirming] = useState<string | null>(null);
   const [quickError, setQuickError] = useState<string | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const photoUrl = usePhotoUrl(dog?.photoPath ?? null, dog?.updatedAt ?? '');
+
+  async function changePhoto() {
+    if (!dog || photoBusy) return;
+    setPhotoBusy(true);
+    setPhotoError(null);
+    try {
+      if (await chooseAndUploadPhoto(dog)) reload();
+    } catch (e) {
+      setPhotoError(e instanceof Error ? e.message : 'Could not save the photo. Try again.');
+    }
+    setPhotoBusy(false);
+  }
+
+  async function deletePhoto() {
+    if (!dog || photoBusy) return;
+    setPhotoBusy(true);
+    setPhotoError(null);
+    try {
+      await removePhoto(dog);
+      reload();
+    } catch (e) {
+      setPhotoError(e instanceof Error ? e.message : 'Could not remove the photo. Try again.');
+    }
+    setPhotoBusy(false);
+  }
 
   async function quickLog(goal: DogGoal, confirmed = false) {
     if (quickBusy || goal.quickAmount === null) return;
@@ -93,7 +123,26 @@ export default function DogScreen() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Stack.Screen options={{ title: dog.name }} />
-      <Text style={[styles.title, { color: theme.text }]}>{dog.name}</Text>
+      <View style={styles.avatarBlock}>
+        <DogAvatar name={dog.name} url={photoUrl} />
+        <View style={styles.photoLinks}>
+          <Text
+            accessibilityRole="button"
+            accessibilityState={{ disabled: photoBusy }}
+            onPress={changePhoto}
+            style={[styles.link, { color: theme.primary, opacity: photoBusy ? 0.6 : 1 }]}
+          >
+            {photoBusy ? 'Saving…' : dog.photoPath ? 'Change photo' : 'Upload photo'}
+          </Text>
+          {dog.photoPath && !photoBusy ? (
+            <Text accessibilityRole="button" onPress={deletePhoto} style={[styles.link, { color: theme.muted }]}>
+              Remove
+            </Text>
+          ) : null}
+        </View>
+        {photoError ? <ErrorMessage>{photoError}</ErrorMessage> : null}
+      </View>
+      <Text style={[styles.title, { color: theme.text, textAlign: 'center' }]}>{dog.name}</Text>
 
       <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
         {rows.map(([label, value]) => (
@@ -236,6 +285,8 @@ const styles = StyleSheet.create({
   goalTitle: { fontSize: 17, fontWeight: '600', flexShrink: 1 },
   actions: { flexDirection: 'row', gap: 12 },
   confirm: { gap: 10 },
+  avatarBlock: { alignItems: 'center', gap: 4 },
+  photoLinks: { flexDirection: 'row', gap: 20 },
   undoRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   link: { fontSize: 15, fontWeight: '600', paddingVertical: 8 },
   action: { flex: 1 },

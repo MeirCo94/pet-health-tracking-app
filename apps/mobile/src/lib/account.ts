@@ -1,4 +1,5 @@
 import { buildExport, type AccountExport } from '@watchdog/shared';
+import { removePhotoFiles } from './dogPhotos';
 import { supabase } from './supabase';
 
 const PAGE_SIZE = 1000;
@@ -39,6 +40,11 @@ export async function loadAccountExport(email: string | null): Promise<AccountEx
  * finishSignOut.
  */
 export async function deleteAccount(): Promise<{ signedOut: boolean }> {
+  // Photo files are removed first: storage cannot be reached once the account is gone, and a failure
+  // here leaves the account intact so the owner can try again.
+  const { data: photos, error: photoError } = await supabase.from('dogs').select('photo_path').not('photo_path', 'is', null);
+  if (photoError) throw new Error(photoError.message);
+  await removePhotoFiles((photos ?? []).map((row) => row.photo_path as string));
   const { error } = await supabase.rpc('delete_my_account');
   if (error) throw new Error(error.message);
   return { signedOut: await finishSignOut() };
