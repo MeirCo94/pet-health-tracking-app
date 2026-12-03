@@ -20,6 +20,7 @@ export default function AppLayout() {
       <Stack.Screen name="dogs/[id]/goals/new" options={{ title: 'Add goal' }} />
       <Stack.Screen name="dogs/[id]/goals/[goalId]" options={{ title: 'Edit goal' }} />
       <Stack.Screen name="dogs/[id]/log/[goalId]" options={{ title: 'Log activity' }} />
+      <Stack.Screen name="dogs/[id]/entry/[entryId]" options={{ title: 'Edit entry' }} />
     </Stack>
   );
 }

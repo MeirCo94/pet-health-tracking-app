@@ -70,3 +70,22 @@ export async function countGoalEntries(goalId: string): Promise<number> {
   if (error) throw new Error(error.message);
   return count ?? 0;
 }
+
+/** Returns null when the entry does not exist or belongs to someone else. */
+export async function getEntry(id: string): Promise<DogEntry | null> {
+  const { data, error } = await supabase.from('entries').select(COLUMNS).eq('id', id).maybeSingle();
+  if (error) throw new Error(error.message);
+  return data ? toEntry(data as EntryRow) : null;
+}
+
+/** Saves changes to an entry's amount, time and note. */
+export async function updateEntry(id: string, values: EntryValues): Promise<DogEntry> {
+  const { data, error } = await supabase
+    .from('entries')
+    .update({ value: values.value, logged_at: values.loggedAt.toISOString(), note: values.note })
+    .eq('id', id)
+    .select(COLUMNS)
+    .single();
+  if (error) throw new Error(error.message);
+  return toEntry(data as EntryRow);
+}

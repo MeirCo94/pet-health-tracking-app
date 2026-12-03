@@ -150,6 +150,57 @@ describe('goals', () => {
   });
 });
 
+describe('goal usual amount', () => {
+  it('is optional, must be positive, and only its owner can change it', async () => {
+    const saved = await asUser(db, alice, () =>
+      db.query<{ quick_amount: string | null }>(
+        `update public.goals set quick_amount = 30 where id = $1 returning quick_amount`,
+        [aliceGoal],
+      ),
+    );
+    expect(Number(saved.rows[0]!.quick_amount)).toBe(30);
+
+    await expect(
+      asUser(db, alice, () => db.query(`update public.goals set quick_amount = 0 where id = $1`, [aliceGoal])),
+    ).rejects.toThrow(/check constraint/);
+
+    const cleared = await asUser(db, alice, () =>
+      db.query<{ quick_amount: string | null }>(`update public.goals set quick_amount = null where id = $1 returning quick_amount`, [aliceGoal]),
+    );
+    expect(cleared.rows[0]!.quick_amount).toBeNull();
+
+    const other = await asUser(db, bob, () => db.query(`update public.goals set quick_amount = 5 where id = $1 returning id`, [aliceGoal]));
+    expect(other.rows).toHaveLength(0);
+  });
+});
+
+describe('editing an entry', () => {
+  it("lets the owner change amount, time and note, but not another owner's entry", async () => {
+    const made = await asUser(db, alice, () =>
+      db.query<{ id: string }>(
+        `insert into public.entries (dog_id, goal_id, metric, value) values ($1, $2, 'walk_minutes', 30) returning id`,
+        [aliceDog, aliceGoal],
+      ),
+    );
+    const id = made.rows[0]!.id;
+
+    const edited = await asUser(db, alice, () =>
+      db.query<{ value: string; note: string | null }>(
+        `update public.entries set value = 45, note = 'Longer loop', logged_at = now() - interval '1 hour' where id = $1 returning value, note`,
+        [id],
+      ),
+    );
+    expect(Number(edited.rows[0]!.value)).toBe(45);
+    expect(edited.rows[0]!.note).toBe('Longer loop');
+
+    const blocked = await asUser(db, bob, () => db.query(`update public.entries set value = 1 where id = $1 returning id`, [id]));
+    expect(blocked.rows).toHaveLength(0);
+
+    // Leave no entry behind for the tests that follow.
+    await asUser(db, alice, () => db.query(`delete from public.entries where id = $1`, [id]));
+  });
+});
+
 describe('entries', () => {
   it('lets the owner log an entry for a goal and read it back', async () => {
     const rows = await asUser(db, alice, async () => {
