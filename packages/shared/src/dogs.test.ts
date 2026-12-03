@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { formatAge, parseDogInput, toLocalDateString, validateDog } from './dogs';
+import {
+  checkPhotoSize,
+  dogInitial,
+  dogPhotoPath,
+  formatAge,
+  MAX_PHOTO_BYTES,
+  parseDogInput,
+  photoMimeType,
+  toLocalDateString,
+  validateDog,
+} from './dogs';
 
 // 18 November 2026, local time
 const today = new Date(2026, 10, 18);
@@ -93,5 +103,33 @@ describe('formatAge', () => {
 describe('toLocalDateString', () => {
   it('pads month and day', () => {
     expect(toLocalDateString(new Date(2026, 0, 5))).toBe('2026-01-05');
+  });
+});
+
+describe('dog photos', () => {
+  it('keeps one file per dog inside the owner folder', () => {
+    expect(dogPhotoPath('owner-1', 'dog-9')).toBe('owner-1/dog-9');
+  });
+
+  it('keeps known image types and treats anything else as a JPEG', () => {
+    expect(photoMimeType('image/png')).toBe('image/png');
+    expect(photoMimeType('IMAGE/WEBP')).toBe('image/webp');
+    expect(photoMimeType('application/pdf')).toBe('image/jpeg');
+    expect(photoMimeType(null)).toBe('image/jpeg');
+    expect(photoMimeType(undefined)).toBe('image/jpeg');
+  });
+
+  it('rejects empty and oversized photos', () => {
+    expect(checkPhotoSize(0)).toMatch(/could not be read/);
+    expect(checkPhotoSize(MAX_PHOTO_BYTES + 1)).toMatch(/5 MB/);
+    expect(checkPhotoSize(MAX_PHOTO_BYTES)).toBeNull();
+    expect(checkPhotoSize(1)).toBeNull();
+  });
+
+  it('shows the first letter of the name in capitals', () => {
+    expect(dogInitial('pickles')).toBe('P');
+    expect(dogInitial('  élan')).toBe('É');
+    expect(dogInitial('')).toBe('?');
+    expect(dogInitial('🐶 Rex')).toBe('🐶');
   });
 });

@@ -273,3 +273,71 @@ describe('anonymous visitors', () => {
     await expect(asAnon(db, () => db.query(`insert into public.dogs (name) values ('x')`))).rejects.toThrow(/permission denied/);
   });
 });
+
+describe('dog photos', () => {
+  const photo = (owner: string, dog: string) => `${owner}/${dog}`;
+
+  it('keeps the bucket private with a size limit and image types only', async () => {
+    const { rows } = await db.query<{ public: boolean; file_size_limit: string; allowed_mime_types: string[] }>(
+      `select public, file_size_limit, allowed_mime_types from storage.buckets where id = 'dog-photos'`,
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.public).toBe(false);
+    expect(Number(rows[0]!.file_size_limit)).toBe(5 * 1024 * 1024);
+    expect(rows[0]!.allowed_mime_types.every((t) => t.startsWith('image/'))).toBe(true);
+  });
+
+  it("lets an owner store a photo in their own folder but not in someone else's", async () => {
+    const ok = await asUser(db, alice, () =>
+      db.query(`insert into storage.objects (bucket_id, name) values ('dog-photos', $1) returning id`, [photo(alice, aliceDog)]),
+    );
+    expect(ok.rows).toHaveLength(1);
+
+    await expect(
+      asUser(db, bob, () =>
+        db.query(`insert into storage.objects (bucket_id, name) values ('dog-photos', $1)`, [photo(alice, 'sneaky')]),
+      ),
+    ).rejects.toThrow(/row-level security/);
+  });
+
+  it("hides, blocks changes to, and blocks deleting another owner's photo", async () => {
+    const seen = await asUser(db, bob, async () => (await db.query(`select id from storage.objects`)).rows);
+    expect(seen).toHaveLength(0);
+    const changed = await asUser(db, bob, () => db.query(`update storage.objects set name = $1 returning id`, [photo(bob, 'x')]));
+    expect(changed.rows).toHaveLength(0);
+    const removed = await asUser(db, bob, () => db.query(`delete from storage.objects returning id`));
+    expect(removed.rows).toHaveLength(0);
+
+    const own = await asUser(db, alice, async () => (await db.query(`select id from storage.objects`)).rows);
+    expect(own).toHaveLength(1);
+  });
+
+  it('gives anonymous visitors nothing', async () => {
+    const rows = await asAnon(db, async () => (await db.query(`select id from storage.objects`)).rows);
+    expect(rows).toHaveLength(0);
+    await expect(
+      asAnon(db, () => db.query(`insert into storage.objects (bucket_id, name) values ('dog-photos', 'a/b')`)),
+    ).rejects.toThrow(/row-level security/);
+  });
+
+  it("only accepts a photo path inside the dog owner's folder", async () => {
+    const ok = await asUser(db, alice, () =>
+      db.query(`update public.dogs set photo_path = $1 where id = $2 returning photo_path`, [photo(alice, aliceDog), aliceDog]),
+    );
+    expect(ok.rows).toHaveLength(1);
+
+    await expect(
+      asUser(db, alice, () => db.query(`update public.dogs set photo_path = $1 where id = $2`, [photo(bob, aliceDog), aliceDog])),
+    ).rejects.toThrow(/dogs_photo_in_owner_folder/);
+    await expect(
+      asUser(db, alice, () => db.query(`update public.dogs set photo_path = 'elsewhere/file' where id = $1`, [aliceDog])),
+    ).rejects.toThrow(/dogs_photo_in_owner_folder/);
+
+    const cleared = await asUser(db, alice, () =>
+      db.query(`update public.dogs set photo_path = null where id = $1 returning photo_path`, [aliceDog]),
+    );
+    expect(cleared.rows[0]).toEqual({ photo_path: null });
+
+    await asUser(db, alice, () => db.query(`delete from storage.objects`));
+  });
+});
