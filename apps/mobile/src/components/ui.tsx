@@ -95,7 +95,7 @@ export function ChoiceGroup<T extends string>({
   disabled = false,
 }: {
   label?: string;
-  options: readonly { value: T; label: string }[];
+  options: readonly { value: T; label: string; /** Read by screen readers in place of the label, when the label has symbols. */ spokenLabel?: string }[];
   value: T | null;
   onChange: (value: T) => void;
   disabled?: boolean;
@@ -111,6 +111,7 @@ export function ChoiceGroup<T extends string>({
             <Pressable
               key={option.value}
               accessibilityRole="radio"
+              accessibilityLabel={option.spokenLabel}
               accessibilityState={{ checked: selected, disabled }}
               disabled={disabled}
               onPress={() => onChange(option.value)}

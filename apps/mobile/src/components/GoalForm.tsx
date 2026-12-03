@@ -34,7 +34,10 @@ const TEMPLATE_OPTIONS = [
   { value: CUSTOM, label: 'Custom' },
 ];
 
-const MEASURE_LABELS: Record<GoalMeasure, string> = { times: 'Times', minutes: 'Minutes', hours: 'Hours', other: 'Other' };
+const MEASURE_LABELS: Record<GoalMeasure, string> = { times: '# of times', minutes: 'Minutes', hours: 'Hours', other: 'Something else' };
+
+// Read aloud by screen readers, which would say "pound of times" for the "#".
+const MEASURE_SPOKEN: Partial<Record<GoalMeasure, string>> = { times: 'Number of times' };
 
 const PERIOD_OPTIONS: { value: GoalPeriod; label: string }[] = [
   { value: 'daily', label: 'Per day' },
@@ -175,8 +178,8 @@ export function GoalForm({
       {measureOptions.length > 0 ? (
         <>
           <ChoiceGroup
-            label="How do you count it?"
-            options={measureOptions.map((m) => ({ value: m, label: MEASURE_LABELS[m] }))}
+            label="Track by"
+            options={measureOptions.map((m) => ({ value: m, label: MEASURE_LABELS[m], spokenLabel: MEASURE_SPOKEN[m] }))}
             value={measure}
             onChange={pickMeasure}
             disabled={busy}
