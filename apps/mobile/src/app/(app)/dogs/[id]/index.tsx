@@ -262,7 +262,7 @@ export default function DogScreen() {
                   onPress={() => router.push(`/dogs/${dog.id}/log/${goal.id}`)}
                   style={[styles.link, styles.quietLink, { color: theme.primary }]}
                 >
-                  Other amount or day
+                  Log a different amount or day
                 </Text>
               ) : null}
               <Text

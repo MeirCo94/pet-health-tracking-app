@@ -216,7 +216,7 @@ describe('formInputFromGoal', () => {
     dogId: 'd1',
     label: 'Medication',
     metric: 'medication_doses',
-    unit: null,
+    unit: 'doses',
     targetValue: 2.5,
     period: 'weekly',
     source: 'vet',
@@ -232,7 +232,7 @@ describe('formInputFromGoal', () => {
     expect(formInputFromGoal(saved)).toEqual({
       label: 'Medication',
       metric: 'medication_doses',
-      unit: '',
+      unit: 'doses',
       target: '2.5',
       period: 'weekly',
       source: 'vet',
@@ -245,6 +245,16 @@ describe('formInputFromGoal', () => {
     const input = formInputFromGoal(saved);
     expect(validateGoal(input)).toEqual({});
     expect(parseGoalInput(input)).toMatchObject({ metric: 'medication_doses', targetValue: 2.5, prescribedBy: 'Dr. Lee', status: 'paused' });
+  });
+});
+
+describe('unit is required', () => {
+  it('asks what is being counted when the unit is empty', () => {
+    expect(validateGoal({ ...formInputFromTemplate(null), label: 'Swim', target: '3', unit: '  ' }).unit).toMatch(/counting/);
+  });
+
+  it('accepts a custom unit', () => {
+    expect(validateGoal({ ...formInputFromTemplate(null), label: 'Swim', target: '3', unit: 'swims' })).toEqual({});
   });
 });
 
