@@ -224,7 +224,7 @@ export function GoalForm({
             error={errors.prescribedBy}
             editable={!busy}
           />
-          <Text style={{ color: theme.muted, fontSize: 13 }}>
+          <Text style={{ color: theme.muted, fontSize: 14 }}>
             Enter the target exactly as your vet gave it. Watchdog tracks activity and does not give medical advice.
           </Text>
         </>

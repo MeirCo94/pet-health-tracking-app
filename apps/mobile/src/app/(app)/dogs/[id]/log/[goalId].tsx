@@ -185,11 +185,11 @@ export default function LogScreen() {
           {logged.map((entry) => (
             <View key={entry.id} style={styles.entryRow}>
               <View style={styles.entryText}>
-                <Text style={{ color: theme.text, fontSize: 15 }}>
+                <Text style={{ color: theme.text, fontSize: 16 }}>
                   {formatAmount(entry.value, goal.unit)}
                   {unit ? ` ${unit}` : ''}
                 </Text>
-                <Text style={{ color: theme.muted, fontSize: 13 }}>
+                <Text style={{ color: theme.muted, fontSize: 14 }}>
                   {timeLabel(entry.loggedAt)}
                   {entry.note ? ` · ${entry.note}` : ''}
                 </Text>
@@ -214,7 +214,7 @@ export default function LogScreen() {
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 20, maxWidth: 560, width: '100%', alignSelf: 'center' },
   loading: { marginTop: 48 },
-  title: { fontSize: 24, fontWeight: '700' },
+  title: { fontSize: 28, fontWeight: '700' },
   block: { gap: 12 },
   when: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, alignItems: 'flex-start' },
   whenDate: { flexGrow: 1, minWidth: 180 },

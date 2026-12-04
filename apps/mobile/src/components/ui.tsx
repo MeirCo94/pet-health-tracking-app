@@ -125,7 +125,7 @@ export function ChoiceGroup<T extends string>({
                 },
               ]}
             >
-              <Text style={{ color: selected ? theme.primaryText : theme.primary, fontSize: 15, fontWeight: selected ? '600' : '400' }}>
+              <Text style={{ color: selected ? theme.primaryText : theme.primary, fontSize: 14, fontWeight: selected ? '600' : '400' }}>
                 {option.label}
               </Text>
             </Pressable>
@@ -287,7 +287,7 @@ export function AmountStepper({
       onPress={() => change(kind === 'minus' ? -amount : amount)}
       style={[styles.chip, { borderColor: kind === 'minus' ? theme.error : theme.info, opacity: disabled ? 0.6 : 1 }]}
     >
-      <Text style={{ color: kind === 'minus' ? theme.error : theme.info, fontSize: 15, fontWeight: '600' }}>
+      <Text style={{ color: kind === 'minus' ? theme.error : theme.info, fontSize: 14, fontWeight: '600' }}>
         {kind === 'minus' ? '−' : '+'}
         {shown(amount)}
       </Text>
@@ -368,7 +368,7 @@ const styles = StyleSheet.create({
   field: { gap: 6 },
   label: { fontSize: 14, fontWeight: '600' },
   input: { borderWidth: 2, borderRadius: 6, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
-  hint: { fontSize: 13 },
+  hint: { fontSize: 14 },
   errorText: { fontSize: 14 },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   choice: { borderWidth: 2, borderRadius: 999, paddingVertical: 10, paddingHorizontal: 16, minHeight: 44, justifyContent: 'center' },

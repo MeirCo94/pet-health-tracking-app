@@ -86,7 +86,7 @@ export default function EditGoalScreen() {
       <View style={[styles.danger, { borderTopColor: theme.border }]}>
         {confirming ? (
           <View style={styles.confirm}>
-            <Text style={{ color: theme.text, fontSize: 15 }}>
+            <Text style={{ color: theme.text, fontSize: 16 }}>
               Delete “{goal.label}”? Anything already logged for it is kept, but no longer linked to this goal. This cannot be undone.
             </Text>
             {deleteError ? <ErrorMessage>{deleteError}</ErrorMessage> : null}

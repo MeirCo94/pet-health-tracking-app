@@ -52,7 +52,7 @@ export default function HomeScreen() {
         {dogs && dogs.length === 0 ? (
           <View style={[styles.empty, { backgroundColor: theme.card, borderColor: theme.border }]}>
             <Text style={[styles.emptyTitle, { color: theme.text }]}>No dogs yet</Text>
-            <Text style={{ color: theme.muted, fontSize: 15 }}>
+            <Text style={{ color: theme.muted, fontSize: 14 }}>
               Add your first dog to start setting goals and tracking how they are doing.
             </Text>
             <PrimaryButton label="Add your first dog" onPress={() => router.push('/dogs/new')} />

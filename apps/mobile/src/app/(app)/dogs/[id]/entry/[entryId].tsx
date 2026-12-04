@@ -168,7 +168,7 @@ function EntryForm({ entry, goal }: { entry: DogEntry; goal: DogGoal | null }) {
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 20, maxWidth: 560, width: '100%', alignSelf: 'center' },
   loading: { marginTop: 48 },
-  title: { fontSize: 24, fontWeight: '700', textAlign: 'center' },
+  title: { fontSize: 28, fontWeight: '700', textAlign: 'center' },
   when: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, alignItems: 'flex-start' },
   whenDate: { flexGrow: 1, minWidth: 180 },
   whenTime: { width: 140 },

@@ -77,7 +77,7 @@ export default function SettingsScreen() {
       <ScrollView contentContainerStyle={styles.container}>
         <View style={styles.block}>
           <Text style={[styles.heading, { color: theme.text }]}>Your account has been deleted</Text>
-          <Text style={{ color: theme.muted, fontSize: 15 }}>
+          <Text style={{ color: theme.muted, fontSize: 14 }}>
             Your dogs, goals and logged activity are gone. This device still has to finish signing out.
           </Text>
           {signOutError ? <ErrorMessage>{signOutError}</ErrorMessage> : null}
@@ -91,12 +91,12 @@ export default function SettingsScreen() {
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       <View style={styles.block}>
         <Text style={[styles.heading, { color: theme.text }]}>Account</Text>
-        <Text style={{ color: theme.muted, fontSize: 15 }}>Signed in as {email ?? 'unknown'}</Text>
+        <Text style={{ color: theme.muted, fontSize: 14 }}>Signed in as {email ?? 'unknown'}</Text>
       </View>
 
       <View style={styles.block}>
         <Text style={[styles.heading, { color: theme.text }]}>Your data</Text>
-        <Text style={{ color: theme.muted, fontSize: 15 }}>
+        <Text style={{ color: theme.muted, fontSize: 14 }}>
           Download everything saved for your account: your dogs, goals and logged activity, as one file you can keep.
         </Text>
         {exportError ? <ErrorMessage>{exportError}</ErrorMessage> : null}
@@ -106,7 +106,7 @@ export default function SettingsScreen() {
 
       <View style={[styles.block, styles.danger, { borderTopColor: theme.border }]}>
         <Text style={[styles.heading, { color: theme.text }]}>Delete account</Text>
-        <Text style={{ color: theme.muted, fontSize: 15 }}>
+        <Text style={{ color: theme.muted, fontSize: 14 }}>
           This permanently deletes your account and all of your dogs, goals and logged activity. It cannot be undone.
           Export your data first if you want a copy.
         </Text>

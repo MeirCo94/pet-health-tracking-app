@@ -66,7 +66,7 @@ export default function EditDogScreen() {
       <View style={[styles.danger, { borderTopColor: theme.border }]}>
         {confirming ? (
           <View style={styles.confirm}>
-            <Text style={{ color: theme.text, fontSize: 15 }}>
+            <Text style={{ color: theme.text, fontSize: 16 }}>
               Delete {dog.name}? This also deletes their goals and logged entries, and it cannot be undone.
             </Text>
             {deleteError ? <ErrorMessage>{deleteError}</ErrorMessage> : null}
