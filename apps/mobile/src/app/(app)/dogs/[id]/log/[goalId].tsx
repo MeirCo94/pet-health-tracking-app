@@ -1,7 +1,7 @@
 import {
   entriesInPeriod,
   formatAmount,
-  measureOfUnit,
+  isTimeUnit,
   nowFormValues,
   parseEntryInput,
   summarizeGoal,
@@ -90,7 +90,7 @@ export default function LogScreen() {
   const progress = summarizeGoal(goal, weekEntries.entries, now);
   const logged = entriesInPeriod(goal, weekEntries.entries, now);
   const unit = goal.unit ?? '';
-  const hours = measureOfUnit(goal.unit) === 'hours';
+  const hours = isTimeUnit(goal.unit);
 
   async function submit() {
     if (!goal || pending) return;

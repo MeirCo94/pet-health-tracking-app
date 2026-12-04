@@ -1,5 +1,5 @@
 import { parseDate, toLocalDateString } from './dogs';
-import { formatAmount, measureOfUnit, MAX_GOAL_TARGET, parseAmount, singular } from './goalSetup';
+import { displayUnit, formatAmount, isTimeUnit, MAX_GOAL_TARGET, parseAmount, singular } from './goalSetup';
 import type { DogGoal, GoalPeriod } from './goalSetup';
 
 export const MAX_ENTRY_NOTE_LENGTH = 500;
@@ -133,7 +133,7 @@ export function summarizeGoal(
   const total = round2(sum);
   const target = goal.targetValue;
   const met = target > 0 && total >= target;
-  const unit = goal.unit ? ` ${target === 1 && measureOfUnit(goal.unit) !== 'hours' ? singular(goal.unit) : goal.unit}` : '';
+  const unit = goal.unit ? ` ${target === 1 && !isTimeUnit(goal.unit) ? singular(goal.unit) : displayUnit(goal.unit)}` : '';
   return {
     goalId: goal.id,
     total,
@@ -174,7 +174,7 @@ export function validateEntry(input: EntryFormInput, now: Date = new Date(), uni
   if (input.value.trim().length === 0) errors.value = 'Enter an amount.';
   else if (value === null) {
     errors.value =
-      measureOfUnit(unit) === 'hours'
+      isTimeUnit(unit)
         ? 'Enter hours and minutes, like 1:30.'
         : 'Enter a number, for example 30. Use at most 2 decimal places.';
   }
