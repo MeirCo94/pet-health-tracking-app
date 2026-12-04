@@ -1,12 +1,9 @@
 import {
-  convertTimeValue,
   formatAmount,
   formInputFromGoal,
   formInputFromTemplate,
   GOAL_TEMPLATES,
-  isTimeMeasure,
   measureOfUnit,
-  parseAmount,
   parseGoalInput,
   retargetMetric,
   templateDefaults,
@@ -34,7 +31,7 @@ const TEMPLATE_OPTIONS = [
   { value: CUSTOM, label: 'Custom' },
 ];
 
-const MEASURE_LABELS: Record<GoalMeasure, string> = { times: '# of times', minutes: 'Minutes', hours: 'Hours', other: 'Something else' };
+const MEASURE_LABELS: Record<GoalMeasure, string> = { times: '# of times', time: 'Time', other: 'Something else' };
 
 // Read aloud by screen readers, which would say "pound of times" for the "#".
 const MEASURE_SPOKEN: Partial<Record<GoalMeasure, string>> = { times: 'Number of times' };
@@ -92,23 +89,21 @@ export function GoalForm({
   }
 
   const measure = measureOfUnit(form.unit);
-  const startMeasure = initial ? measureOfUnit(initial.unit) : null;
   const template = !editing ? (GOAL_TEMPLATES.find((t) => t.key === templateKey) ?? null) : null;
 
-  // Which ways of counting are offered. A sample activity lists its own; a custom goal offers all four.
-  // Once activity is logged, only minutes and hours can be switched, because they convert exactly.
+  // Which ways of counting are offered. A sample activity lists its own; a custom goal offers all three.
+  // Once activity is logged the way of counting is fixed, because the logged numbers would stop meaning the same.
   let measureOptions: GoalMeasure[];
   if (template && templateMeasures(template).length > 0) measureOptions = templateMeasures(template);
-  else if (template) measureOptions = [];
-  else if (unitLocked) measureOptions = isTimeMeasure(measure) ? ['minutes', 'hours'] : measure === 'times' ? ['times'] : [];
-  else measureOptions = ['times', 'minutes', 'hours', 'other'];
+  else if (template || unitLocked) measureOptions = [];
+  else measureOptions = ['times', 'time', 'other'];
 
   function pickMeasure(next: GoalMeasure) {
     if (busy || next === measure) return;
     setErrors({});
     setForm((prev) => {
-      const unit = unitForMeasure(next);
-      const metric = retargetMetric(prev.metric, next);
+      const unit = unitForMeasure(next, template?.unit);
+      const metric = retargetMetric(prev.metric, unit);
       const defaults = template ? templateDefaults(template, next) : null;
       if (defaults) {
         return {
@@ -119,21 +114,12 @@ export function GoalForm({
           quickAmount: defaults.quickAmount !== undefined ? formatAmount(defaults.quickAmount, unit) : '',
         };
       }
-      if (isTimeMeasure(measure) && isTimeMeasure(next)) {
-        // Minutes and hours are the same thing, so the numbers carry over.
-        const carry = (text: string) => {
-          const value = text.trim() ? parseAmount(text, prev.unit) : null;
-          return value === null ? '' : formatAmount(convertTimeValue(value, measure, next), unit);
-        };
-        return { ...prev, unit, metric, target: carry(prev.target), quickAmount: carry(prev.quickAmount) };
-      }
-      // Counting a different way (for example times instead of minutes): the old numbers no longer mean the same.
+      // Counting a different way (for example times instead of time): the old numbers no longer mean the same.
       return { ...prev, unit, metric, target: '', quickAmount: '' };
     });
   }
 
-  const convertsOnSave = editing && startMeasure !== null && isTimeMeasure(startMeasure) && isTimeMeasure(measure) && startMeasure !== measure;
-  const hours = measure === 'hours';
+  const clock = measure === 'time';
 
   async function submit() {
     if (busy) return;
@@ -184,15 +170,6 @@ export function GoalForm({
             onChange={pickMeasure}
             disabled={busy}
           />
-          {convertsOnSave ? (
-            <Text style={{ color: theme.muted, fontSize: 13 }}>
-              Saving converts the target, the expectation and everything already logged, so nothing is lost.
-            </Text>
-          ) : unitLocked && isTimeMeasure(measure) ? (
-            <Text style={{ color: theme.muted, fontSize: 13 }}>
-              You can switch between minutes and hours at any time. To count another way, add a new goal.
-            </Text>
-          ) : null}
         </>
       ) : null}
 
@@ -200,10 +177,10 @@ export function GoalForm({
         label="Target (at least)"
         value={form.target}
         onChangeText={(v) => set('target', v)}
-        keyboardType={hours ? 'numbers-and-punctuation' : 'decimal-pad'}
+        keyboardType={clock ? 'numbers-and-punctuation' : 'decimal-pad'}
         autoComplete="off"
-        placeholder={hours ? '1:00' : measure === 'times' ? '2' : '60'}
-        hint={hours ? 'Hours and minutes, like 1:30.' : undefined}
+        placeholder={clock ? '1:00' : measure === 'times' ? '2' : '60'}
+        hint={clock ? 'Hours and minutes, like 1:30.' : undefined}
         error={errors.target}
         editable={!busy}
       />
@@ -212,11 +189,11 @@ export function GoalForm({
         label="Expectation (optional)"
         value={form.quickAmount}
         onChangeText={(v) => set('quickAmount', v)}
-        keyboardType={hours ? 'numbers-and-punctuation' : 'decimal-pad'}
+        keyboardType={clock ? 'numbers-and-punctuation' : 'decimal-pad'}
         autoComplete="off"
-        placeholder={hours ? '0:30' : measure === 'times' ? '1' : '30'}
+        placeholder={clock ? '0:30' : measure === 'times' ? '1' : '30'}
         error={errors.quickAmount}
-        hint="What the quick button logs each tap, such as 30 for one walk. Leave empty for no button."
+        hint={`What the quick button logs each tap, such as ${clock ? '0:30 for one walk' : '1 for one dose'}. Leave empty for no button.`}
         editable={!busy}
       />
 

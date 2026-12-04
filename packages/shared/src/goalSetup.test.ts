@@ -8,7 +8,6 @@ import {
   formInputFromTemplate,
   adjustSteps,
   adjustValue,
-  convertTimeValue,
   formatAmount,
   measureOfUnit,
   parseAmount,
@@ -26,7 +25,7 @@ import {
 } from './goalSetup';
 
 const walk = GOAL_TEMPLATES[0]!;
-const valid: GoalFormInput = formInputFromTemplate(walk);
+const valid: GoalFormInput = formInputFromTemplate(walk, 'times');
 
 describe('GOAL_TEMPLATES', () => {
   it('has unique keys and metrics, all with positive defaults that pass validation', () => {
@@ -44,8 +43,8 @@ describe('formInputFromTemplate', () => {
       label: 'Daily walk',
       metric: 'walk_minutes',
       unit: 'minutes',
-      target: '60',
-      quickAmount: '30',
+      target: '1:00',
+      quickAmount: '0:30',
       period: 'daily',
       source: 'self',
       prescribedBy: '',
@@ -140,7 +139,7 @@ describe('validateGoal', () => {
 
 describe('parseGoalInput', () => {
   it('cleans a template goal', () => {
-    expect(parseGoalInput(valid)).toEqual({
+    expect(parseGoalInput(formInputFromTemplate(walk))).toEqual({
       label: 'Daily walk',
       metric: 'walk_minutes',
       unit: 'minutes',
@@ -186,7 +185,8 @@ describe('formatNumber', () => {
 
 describe('formatGoalTarget', () => {
   it('reads naturally for daily and weekly goals', () => {
-    expect(formatGoalTarget({ targetValue: 60, unit: 'minutes', period: 'daily' })).toBe('60 minutes per day');
+    expect(formatGoalTarget({ targetValue: 60, unit: 'minutes', period: 'daily' })).toBe('1:00 hours per day');
+    expect(formatGoalTarget({ targetValue: 7.5, unit: 'hours', period: 'daily' })).toBe('7:30 hours per day');
     expect(formatGoalTarget({ targetValue: 5, unit: 'walks', period: 'weekly' })).toBe('5 walks per week');
     expect(formatGoalTarget({ targetValue: 8000, unit: 'steps', period: 'daily' })).toBe('8,000 steps per day');
   });
@@ -268,16 +268,16 @@ describe('usual amount', () => {
   });
 
   it('starts from the template and round-trips a saved goal', () => {
-    expect(formInputFromTemplate(walk).quickAmount).toBe('30');
+    expect(formInputFromTemplate(walk).quickAmount).toBe('0:30');
     expect(formInputFromTemplate(GOAL_TEMPLATES.find((t) => t.key === 'steps')!).quickAmount).toBe('');
     expect(formInputFromTemplate(null).quickAmount).toBe('');
   });
 });
 
 describe('formatQuickLabel', () => {
-  it('shortens minutes and hours', () => {
-    expect(formatQuickLabel({ quickAmount: 30, unit: 'minutes' })).toBe('+30 min');
-    expect(formatQuickLabel({ quickAmount: 0.5, unit: 'hours' })).toBe('+0:30 hr');
+  it('shows time as h:mm, whether it is saved in minutes or hours', () => {
+    expect(formatQuickLabel({ quickAmount: 30, unit: 'minutes' })).toBe('+0:30');
+    expect(formatQuickLabel({ quickAmount: 0.5, unit: 'hours' })).toBe('+0:30');
   });
 
   it('uses the singular for one and the plain unit otherwise', () => {
@@ -311,10 +311,10 @@ describe('adjustSteps and adjustValue', () => {
 
 describe('measureOfUnit', () => {
   it('tells time, counts and everything else apart', () => {
-    expect(measureOfUnit('minutes')).toBe('minutes');
-    expect(measureOfUnit(' Minute ')).toBe('minutes');
-    expect(measureOfUnit('hours')).toBe('hours');
-    expect(measureOfUnit('HOUR')).toBe('hours');
+    expect(measureOfUnit('minutes')).toBe('time');
+    expect(measureOfUnit(' Minute ')).toBe('time');
+    expect(measureOfUnit('hours')).toBe('time');
+    expect(measureOfUnit('HOUR')).toBe('time');
     expect(measureOfUnit('times')).toBe('times');
     expect(measureOfUnit('doses')).toBe('other');
     expect(measureOfUnit('')).toBe('other');
@@ -322,7 +322,9 @@ describe('measureOfUnit', () => {
   });
 
   it('has a stored unit for each measure and none for other', () => {
-    expect(unitForMeasure('minutes')).toBe('minutes');
+    expect(unitForMeasure('time')).toBe('minutes');
+    expect(unitForMeasure('time', 'hours')).toBe('hours');
+    expect(unitForMeasure('time', 'steps')).toBe('minutes');
     expect(unitForMeasure('times')).toBe('times');
     expect(unitForMeasure('other')).toBe('');
   });
@@ -345,9 +347,16 @@ describe('hours and minutes', () => {
     expect(parseAmount('abc', 'hours')).toBeNull();
   });
 
-  it('reads only plain numbers for minutes and other units', () => {
-    expect(parseAmount('45', 'minutes')).toBe(45);
-    expect(parseAmount('1:30', 'minutes')).toBeNull();
+  it('reads time as h:mm for minutes too, and returns it in the goal unit', () => {
+    expect(parseAmount('0:45', 'minutes')).toBe(45);
+    expect(parseAmount('1:30', 'minutes')).toBe(90);
+    expect(parseAmount('1.5', 'minutes')).toBe(90);
+    expect(parseAmount('1:60', 'minutes')).toBeNull();
+  });
+
+  it('reads only plain numbers for other units', () => {
+    expect(parseAmount('45', 'steps')).toBe(45);
+    expect(parseAmount('1:30', 'times')).toBeNull();
     expect(parseAmount('1,5', 'times')).toBe(1.5);
   });
 
@@ -357,22 +366,17 @@ describe('hours and minutes', () => {
     expect(formatAmount(0.4167, 'hours')).toBe('0:25');
     expect(formatAmount(0.9167, 'hours')).toBe('0:55');
     expect(formatAmount(59.99 / 60, 'hours')).toBe('1:00');
-    expect(formatAmount(45, 'minutes')).toBe('45');
+    expect(formatAmount(45, 'minutes')).toBe('0:45');
+    expect(formatAmount(90, 'minutes')).toBe('1:30');
     expect(formatAmount(8000, 'steps')).toBe('8,000');
   });
 
-  it('round-trips every whole minute through hours and back', () => {
+  it('round-trips every whole minute, saved as minutes or as hours', () => {
     for (let minutes = 0; minutes <= 1440; minutes += 1) {
-      const hours = convertTimeValue(minutes, 'minutes', 'hours');
-      expect(convertTimeValue(hours, 'hours', 'minutes')).toBeCloseTo(minutes, 0);
+      expect(parseAmount(formatAmount(minutes, 'minutes'), 'minutes')).toBe(minutes);
+      const hours = Math.round((minutes / 60) * 10_000) / 10_000;
       expect(parseAmount(formatAmount(hours, 'hours'), 'hours')).toBe(hours);
     }
-  });
-
-  it('converts between minutes and hours', () => {
-    expect(convertTimeValue(90, 'minutes', 'hours')).toBe(1.5);
-    expect(convertTimeValue(1.5, 'hours', 'minutes')).toBe(90);
-    expect(convertTimeValue(30, 'minutes', 'minutes')).toBe(30);
   });
 
   it('validates an hours goal in h:mm', () => {
@@ -393,13 +397,13 @@ describe('hours and minutes', () => {
 });
 
 describe('retargetMetric', () => {
-  it('moves the measure suffix and leaves other keys alone', () => {
-    expect(retargetMetric('walk_minutes', 'hours')).toBe('walk_hours');
+  it('moves the unit suffix and leaves other keys alone', () => {
+    expect(retargetMetric('walk_minutes', 'times')).toBe('walk_times');
+    expect(retargetMetric('walk_times', 'minutes')).toBe('walk_minutes');
     expect(retargetMetric('sleep_hours', 'minutes')).toBe('sleep_minutes');
-    expect(retargetMetric('walk_hours', 'times')).toBe('walk_times');
-    expect(retargetMetric('steps', 'hours')).toBe('steps');
-    expect(retargetMetric('custom_swim', 'minutes')).toBe('custom_swim');
-    expect(retargetMetric('walk_minutes', 'other')).toBe('walk_minutes');
+    expect(retargetMetric('steps', 'minutes')).toBe('steps');
+    expect(retargetMetric('custom_swim', 'times')).toBe('custom_swim');
+    expect(retargetMetric('walk_minutes', '')).toBe('walk_minutes');
   });
 });
 
@@ -409,10 +413,10 @@ describe('sample defaults per measure', () => {
   const sleepT = GOAL_TEMPLATES.find((t) => t.key === 'sleep')!;
   const stepsT = GOAL_TEMPLATES.find((t) => t.key === 'steps')!;
 
-  it('offers walk and play as times, minutes or hours, and sleep as hours or minutes', () => {
-    expect(templateMeasures(walkT)).toEqual(['times', 'minutes', 'hours']);
-    expect(templateMeasures(playT)).toEqual(['times', 'minutes', 'hours']);
-    expect(templateMeasures(sleepT)).toEqual(['minutes', 'hours']);
+  it('offers walk and play as a number of times or as time, and sleep only as time', () => {
+    expect(templateMeasures(walkT)).toEqual(['times', 'time']);
+    expect(templateMeasures(playT)).toEqual(['times', 'time']);
+    expect(templateMeasures(sleepT)).toEqual([]);
   });
 
   it('has a fixed unit for steps, meals and medication', () => {
@@ -422,22 +426,21 @@ describe('sample defaults per measure', () => {
   });
 
   it('starts each measure with a sensible target and usual amount', () => {
-    expect(templateDefaults(walkT, 'minutes')).toEqual({ target: 60, quickAmount: 30 });
-    expect(templateDefaults(walkT, 'hours')).toEqual({ target: 1, quickAmount: 0.5 });
+    expect(templateDefaults(walkT, 'time')).toEqual({ target: 60, quickAmount: 30 });
     expect(templateDefaults(walkT, 'times')).toEqual({ target: 2, quickAmount: 1 });
-    expect(templateDefaults(sleepT, 'hours')).toEqual({ target: 12 });
+    expect(templateDefaults(sleepT, 'time')).toEqual({ target: 12 });
     expect(templateDefaults(sleepT, 'times')).toBeNull();
   });
 
   it('builds the form for a chosen measure, with the metric and unit following', () => {
-    expect(formInputFromTemplate(walkT, 'hours')).toMatchObject({ unit: 'hours', metric: 'walk_hours', target: '1:00', quickAmount: '0:30' });
+    expect(formInputFromTemplate(walkT, 'time')).toMatchObject({ unit: 'minutes', metric: 'walk_minutes', target: '1:00', quickAmount: '0:30' });
     expect(formInputFromTemplate(walkT, 'times')).toMatchObject({ unit: 'times', metric: 'walk_times', target: '2', quickAmount: '1' });
-    expect(formInputFromTemplate(sleepT, 'minutes')).toMatchObject({ unit: 'minutes', metric: 'sleep_minutes', target: '720', quickAmount: '' });
+    expect(formInputFromTemplate(sleepT, 'time')).toMatchObject({ unit: 'hours', metric: 'sleep_hours', target: '12:00', quickAmount: '' });
   });
 
   it('falls back to the template own measure when it cannot be counted that way', () => {
     expect(formInputFromTemplate(sleepT, 'times')).toMatchObject({ unit: 'hours', metric: 'sleep_hours', target: '12:00' });
-    expect(formInputFromTemplate(stepsT, 'hours')).toMatchObject({ unit: 'steps', target: '8,000' });
+    expect(formInputFromTemplate(stepsT, 'time')).toMatchObject({ unit: 'steps', target: '8,000' });
   });
 
   it('gives every measure of every template a valid form', () => {

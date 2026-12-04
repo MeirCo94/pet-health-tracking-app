@@ -1,5 +1,5 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { adjustValue, formatAmount, measureOfUnit, parseAmount, parseDate, toLocalDateString } from '@watchdog/shared';
+import { adjustValue, displayUnit, formatAmount, isTimeUnit, parseAmount, parseDate, toLocalDateString } from '@watchdog/shared';
 import { createElement, type ReactNode } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { useTheme } from '../lib/theme';
@@ -300,7 +300,7 @@ export function AmountStepper({
       <View style={styles.stepperRow}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Subtract ${shown(step)}${unit ? ` ${unit}` : ''}`}
+          accessibilityLabel={`Subtract ${shown(step)}${unit ? ` ${displayUnit(unit)}` : ''}`}
           disabled={disabled}
           onPress={() => change(-step)}
           style={styles.stepperButton}
@@ -311,7 +311,7 @@ export function AmountStepper({
           accessibilityLabel={label}
           value={value}
           onChangeText={onChange}
-          keyboardType={measureOfUnit(unit) === 'hours' ? 'numbers-and-punctuation' : 'decimal-pad'}
+          keyboardType={isTimeUnit(unit) ? 'numbers-and-punctuation' : 'decimal-pad'}
           autoComplete="off"
           editable={!disabled}
           style={[
@@ -321,7 +321,7 @@ export function AmountStepper({
         />
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Add ${shown(step)}${unit ? ` ${unit}` : ''}`}
+          accessibilityLabel={`Add ${shown(step)}${unit ? ` ${displayUnit(unit)}` : ''}`}
           disabled={disabled}
           onPress={() => change(step)}
           style={styles.stepperButton}
@@ -331,7 +331,7 @@ export function AmountStepper({
       </View>
       {unit ? (
         <Text style={{ color: theme.muted, fontSize: 14, textAlign: 'center' }}>
-          {measureOfUnit(unit) === 'hours' ? 'hours : minutes' : unit}
+          {isTimeUnit(unit) ? 'hours : minutes' : unit}
         </Text>
       ) : null}
       <View style={styles.chipRow}>

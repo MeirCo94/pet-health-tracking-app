@@ -1,10 +1,9 @@
-import { isTimeMeasure, measureOfUnit } from '@watchdog/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ErrorMessage, SecondaryButton } from '../../../../../components/ui';
 import { GoalForm } from '../../../../../components/GoalForm';
-import { convertGoalTimeUnit, deleteGoal, updateGoal } from '../../../../../lib/goals';
+import { deleteGoal, updateGoal } from '../../../../../lib/goals';
 import { useTheme } from '../../../../../lib/theme';
 import { useGoalEntryCount } from '../../../../../lib/useEntries';
 import { useGoal } from '../../../../../lib/useGoals';
@@ -74,10 +73,6 @@ export default function EditGoalScreen() {
           if (deleting) return;
           setSaving(true);
           try {
-            // Minutes and hours convert the goal and everything logged for it first, then the rest is saved.
-            const from = measureOfUnit(goal.unit);
-            const to = measureOfUnit(values.unit);
-            if (from !== to && isTimeMeasure(from) && isTimeMeasure(to)) await convertGoalTimeUnit(goal.id, to);
             await updateGoal(goal.id, values);
           } catch (e) {
             setSaving(false);

@@ -106,7 +106,7 @@ describe('summarizeGoal', () => {
     expect(p.remaining).toBe(15);
     expect(p.percent).toBe(75);
     expect(p.met).toBe(false);
-    expect(p.text).toBe('45 of 60 minutes today');
+    expect(p.text).toBe('0:45 of 1:00 hours today');
   });
 
   it('is met at exactly the target and caps the bar at 100', () => {
@@ -114,7 +114,7 @@ describe('summarizeGoal', () => {
     const over = summarizeGoal(walk, [entry('g1', 90, at(2026, 10, 25))], now);
     expect(over.percent).toBe(100);
     expect(over.remaining).toBe(0);
-    expect(over.text).toBe('90 of 60 minutes today');
+    expect(over.text).toBe('1:30 of 1:00 hours today');
   });
 
   it('counts a whole week and names it', () => {
@@ -247,10 +247,11 @@ describe('amounts in hours', () => {
     expect(validateEntry({ ...input, value: '0:00' }, now, 'hours').value).toMatch(/more than zero/);
   });
 
-  it('still reads plain numbers for minutes', () => {
-    const input = { value: '45', date: '2026-11-25', time: '08:00', note: '' };
+  it('reads h:mm for minutes too', () => {
+    const input = { value: '0:45', date: '2026-11-25', time: '08:00', note: '' };
     expect(parseEntryInput(input, 'minutes').value).toBe(45);
-    expect(validateEntry({ ...input, value: '1:30' }, now, 'minutes').value).toMatch(/number/);
+    expect(parseEntryInput({ ...input, value: '1:30' }, 'minutes').value).toBe(90);
+    expect(validateEntry({ ...input, value: '1:75' }, now, 'minutes').value).toMatch(/hours and minutes/);
   });
 });
 
