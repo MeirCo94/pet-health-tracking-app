@@ -255,15 +255,23 @@ export default function DogScreen() {
                 ))}
               </View>
             ) : null}
-            <View style={styles.actions}>
+            <View style={styles.quietRow}>
               {active ? (
-                <View style={styles.action}>
-                  <SecondaryButton label="Log other" onPress={() => router.push(`/dogs/${dog.id}/log/${goal.id}`)} />
-                </View>
+                <Text
+                  accessibilityRole="button"
+                  onPress={() => router.push(`/dogs/${dog.id}/log/${goal.id}`)}
+                  style={[styles.link, styles.quietLink, { color: theme.primary }]}
+                >
+                  Other amount or day
+                </Text>
               ) : null}
-              <View style={styles.action}>
-                <SecondaryButton label="Edit" onPress={() => router.push(`/dogs/${dog.id}/goals/${goal.id}`)} />
-              </View>
+              <Text
+                accessibilityRole="button"
+                onPress={() => router.push(`/dogs/${dog.id}/goals/${goal.id}`)}
+                style={[styles.link, styles.quietLink, { color: theme.muted }]}
+              >
+                Edit goal
+              </Text>
             </View>
           </View>
         );
@@ -292,5 +300,8 @@ const styles = StyleSheet.create({
   photoLinks: { flexDirection: 'row', gap: 20 },
   undoRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   link: { fontSize: 15, fontWeight: '600', paddingVertical: 8 },
+  quietRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  // Keeps the tap area at 44 pt high even though the link is plain text.
+  quietLink: { minHeight: 44, textAlignVertical: 'center', lineHeight: 28 },
   action: { flex: 1 },
 });
