@@ -1,0 +1,49 @@
+name: Deploy web
+
+# Exports the Expo web build and publishes it to EAS Hosting.
+# Every push to main updates production; a manual run can publish a preview URL instead.
+# Needs repository secrets: EXPO_TOKEN, EXPO_PUBLIC_SUPABASE_ANON_KEY.
+# EXPO_PUBLIC_* values are inlined into the bundle at export time, so they must be set here.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      production:
+        description: Publish to production (otherwise a preview URL)
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy-web
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: https://mzawvhigdxwcqpadjeml.supabase.co
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Export web
+        working-directory: apps/mobile
+        run: npx expo export --platform web
+      - name: Deploy
+        working-directory: apps/mobile
+        run: >
+          eas deploy --non-interactive
+          ${{ (github.event_name == 'push' || inputs.production) && '--prod' || '' }}

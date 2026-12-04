@@ -1,6 +1,6 @@
 # Deploying Watchdog
 
-Two things deploy: the mobile app (EAS) and the database (Supabase migrations). Both are manual GitHub Actions runs, gated on lint, typecheck and tests. CI (`ci.yml`) runs on every PR and push to `main`.
+Three things deploy: the web app (EAS Hosting), the mobile app (EAS Build) and the database (Supabase migrations). All run from GitHub Actions, gated on lint, typecheck and tests. CI (`ci.yml`) runs on every PR and push to `main`.
 
 ## One-time setup
 
@@ -9,7 +9,15 @@ Two things deploy: the mobile app (EAS) and the database (Supabase migrations). 
 3. **Stores**: `eas credentials` sets up iOS and Android signing. For `--auto-submit`, configure an App Store Connect API key and a Google Play service account (`eas submit` prompts for them first time). Bundle id and package are `com.meirco94.watchdog`.
 4. **Supabase**: add `SUPABASE_ACCESS_TOKEN` (dashboard > Account > Access tokens) and `SUPABASE_DB_PASSWORD` as repository secrets.
 
-## Releasing the app
+## Releasing the web app
+
+**Deploy web** runs on every push to `main` and publishes to production on EAS Hosting. Run it manually from the Actions tab for a preview URL (or tick **production**). It exports with `npx expo export --platform web` and deploys `apps/mobile/dist` with `eas deploy`.
+
+Extra setup: add the `EXPO_PUBLIC_SUPABASE_ANON_KEY` repository secret. `EXPO_PUBLIC_*` values are baked into the bundle at export time, so the EAS environment variables do not apply to web. Then add the deployed web URL to Supabase > Authentication > URL Configuration (Site URL and redirect URLs). Check deep links (refreshing a nested route) work on the first deploy.
+
+To try the build locally: `cd apps/mobile && npx expo export --platform web && npx serve dist`.
+
+## Releasing the mobile app
 
 Actions > **Deploy app** > Run workflow.
 
