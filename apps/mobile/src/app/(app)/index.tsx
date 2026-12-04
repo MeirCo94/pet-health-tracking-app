@@ -97,8 +97,8 @@ const styles = StyleSheet.create({
   title: { fontSize: 28, fontWeight: '700' },
   block: { gap: 12 },
   empty: { borderWidth: 1, borderRadius: 12, padding: 20, gap: 12 },
-  emptyTitle: { fontSize: 18, fontWeight: '600' },
+  emptyTitle: { fontSize: 16, fontWeight: '600' },
   card: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 4 },
-  cardTitle: { fontSize: 18, fontWeight: '600' },
+  cardTitle: { fontSize: 16, fontWeight: '600' },
   account: { marginTop: 24, paddingTop: 16, borderTopWidth: 1, gap: 12 },
 });

@@ -33,7 +33,7 @@ export default function EditDogScreen() {
   if (!dog) {
     return (
       <View style={styles.container}>
-        <Text style={{ color: theme.text, fontSize: 18 }}>Dog not found.</Text>
+        <Text style={{ color: theme.text, fontSize: 16 }}>Dog not found.</Text>
         <SecondaryButton label="Back to your dogs" onPress={() => router.dismissAll()} />
       </View>
     );

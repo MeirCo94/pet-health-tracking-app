@@ -62,7 +62,7 @@ export default function EditEntryScreen() {
   if (!entry || entry.dogId !== dogId) {
     return (
       <View style={styles.container}>
-        <Text style={{ color: theme.text, fontSize: 18 }}>Entry not found.</Text>
+        <Text style={{ color: theme.text, fontSize: 16 }}>Entry not found.</Text>
         <Text style={{ color: theme.muted }}>It may have been removed.</Text>
         <SecondaryButton label="Go back" onPress={() => router.back()} />
       </View>
@@ -71,7 +71,7 @@ export default function EditEntryScreen() {
   if (entry.source !== 'manual') {
     return (
       <View style={styles.container}>
-        <Text style={{ color: theme.text, fontSize: 18 }}>This entry came from a device.</Text>
+        <Text style={{ color: theme.text, fontSize: 16 }}>This entry came from a device.</Text>
         <Text style={{ color: theme.muted }}>Only entries you logged by hand can be edited.</Text>
         <SecondaryButton label="Go back" onPress={() => router.back()} />
       </View>

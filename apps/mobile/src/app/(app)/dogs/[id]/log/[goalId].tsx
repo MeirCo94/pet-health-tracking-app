@@ -71,7 +71,7 @@ export default function LogScreen() {
   if (!goal || goal.dogId !== dogId) {
     return (
       <View style={styles.container}>
-        <Text style={{ color: theme.text, fontSize: 18 }}>Goal not found.</Text>
+        <Text style={{ color: theme.text, fontSize: 16 }}>Goal not found.</Text>
         <SecondaryButton label="Go back" onPress={() => router.back()} />
       </View>
     );
@@ -80,7 +80,7 @@ export default function LogScreen() {
   if (goal.status !== 'active') {
     return (
       <View style={styles.container}>
-        <Text style={{ color: theme.text, fontSize: 18 }}>{goal.label} is paused.</Text>
+        <Text style={{ color: theme.text, fontSize: 16 }}>{goal.label} is paused.</Text>
         <Text style={{ color: theme.muted }}>Set it back to active to log activity.</Text>
         <SecondaryButton label="Go back" onPress={() => router.back()} />
       </View>
@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
   whenDate: { flexGrow: 1, minWidth: 180 },
   whenTime: { width: 140 },
   history: { borderTopWidth: 1, paddingTop: 20 },
-  heading: { fontSize: 17, fontWeight: '600' },
+  heading: { fontSize: 16, fontWeight: '600' },
   entryRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   entryText: { flex: 1, gap: 2 },
 });

@@ -149,6 +149,6 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 28, maxWidth: 560, width: '100%', alignSelf: 'center' },
   block: { gap: 12 },
-  heading: { fontSize: 20, fontWeight: '700' },
+  heading: { fontSize: 16, fontWeight: '600' },
   danger: { borderTopWidth: 1, paddingTop: 24 },
 });

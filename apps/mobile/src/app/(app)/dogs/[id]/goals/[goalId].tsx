@@ -44,7 +44,7 @@ export default function EditGoalScreen() {
   if (!goal) {
     return (
       <View style={styles.container}>
-        <Text style={{ color: theme.text, fontSize: 18 }}>Goal not found.</Text>
+        <Text style={{ color: theme.text, fontSize: 16 }}>Goal not found.</Text>
         <SecondaryButton label="Go back" onPress={() => router.back()} />
       </View>
     );

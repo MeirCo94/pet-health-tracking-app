@@ -306,7 +306,7 @@ export function AmountStepper({
           onPress={() => change(-step)}
           style={styles.stepperButton}
         >
-          <Text style={{ color: theme.text, fontSize: 32 }}>−</Text>
+          <Text style={{ color: theme.text, fontSize: 36 }}>−</Text>
         </Pressable>
         <TextInput
           accessibilityLabel={label}
@@ -329,7 +329,7 @@ export function AmountStepper({
           onPress={() => change(step)}
           style={styles.stepperButton}
         >
-          <Text style={{ color: theme.text, fontSize: 32 }}>+</Text>
+          <Text style={{ color: theme.text, fontSize: 36 }}>+</Text>
         </Pressable>
       </View>
       {unit ? (
