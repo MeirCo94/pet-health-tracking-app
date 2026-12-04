@@ -51,7 +51,7 @@ const light: Theme = {
   track: '#fdfdfd',
   placeholder: '#6a5a9e',
   error: '#a3201a',
-  info: '#17592f',
+  info: '#1c6b39',
 };
 
 const dark: Theme = {
