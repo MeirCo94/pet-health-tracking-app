@@ -1,4 +1,4 @@
-import { describeGoalSource, displayUnit, formatAge, formatAmount, formatGoalTarget, formatQuickLabel, summarizeGoal, wouldCompleteGoal, type DogGoal } from '@watchdog/shared';
+import { describeGoalSource, displayUnit, formatAge, formatAmount, formatGoalTarget, formatQuickLabel, quickIncrements, quickLogCheck, summarizeGoal, type DogGoal } from '@watchdog/shared';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -21,8 +21,8 @@ export default function DogScreen() {
   // The last one-tap entry, so it can be edited or undone straight away.
   const [quick, setQuick] = useState<{ goalId: string; entryId: string } | null>(null);
   const [quickBusy, setQuickBusy] = useState(false);
-  // The goal whose one-tap button is waiting for a yes, because that tap would meet the goal.
-  const [confirming, setConfirming] = useState<string | null>(null);
+  // The one-tap button waiting for a yes: the tap would meet the goal, or could repeat a medication dose.
+  const [confirming, setConfirming] = useState<{ goalId: string; amount: number; kind: 'completes' | 'repeat-dose' } | null>(null);
   const [quickError, setQuickError] = useState<string | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
@@ -53,12 +53,13 @@ export default function DogScreen() {
     setPhotoBusy(false);
   }
 
-  async function quickLog(goal: DogGoal, confirmed = false) {
-    if (quickBusy || goal.quickAmount === null) return;
+  async function quickLog(goal: DogGoal, amount: number, confirmed = false) {
+    if (quickBusy) return;
     if (!confirmed && weekEntries.entries) {
       const progress = summarizeGoal(goal, weekEntries.entries, weekEntries.now);
-      if (wouldCompleteGoal(progress, goal.quickAmount)) {
-        setConfirming(goal.id);
+      const kind = quickLogCheck(goal, progress, amount);
+      if (kind) {
+        setConfirming({ goalId: goal.id, amount, kind });
         setQuickError(null);
         return;
       }
@@ -67,7 +68,7 @@ export default function DogScreen() {
     setQuickBusy(true);
     setQuickError(null);
     try {
-      const entry = await createEntry(goal, { value: goal.quickAmount, loggedAt: new Date(), note: null });
+      const entry = await createEntry(goal, { value: amount, loggedAt: new Date(), note: null });
       setQuick({ goalId: goal.id, entryId: entry.id });
       weekEntries.reload();
     } catch (e) {
@@ -228,14 +229,16 @@ export default function DogScreen() {
                 </View>
               ) : null;
             })()}
-            {confirming === goal.id ? (
+            {confirming?.goalId === goal.id ? (
               <View style={styles.confirm}>
                 <Text style={{ color: theme.text, fontSize: 15 }}>
-                  This will meet {goal.period === 'daily' ? "today's" : "this week's"} goal. Log {formatQuickLabel(goal)}?
+                  {confirming.kind === 'repeat-dose'
+                    ? `You have already logged ${goal.period === 'daily' ? "today's" : "this week's"} dose. Log another?`
+                    : `This will meet ${goal.period === 'daily' ? "today's" : "this week's"} goal. Log ${formatQuickLabel(confirming.amount, goal.unit)}?`}
                 </Text>
                 <View style={styles.actions}>
                   <View style={styles.action}>
-                    <PrimaryButton label={`Log ${formatQuickLabel(goal) ?? ''}`} onPress={() => quickLog(goal, true)} busy={quickBusy} />
+                    <PrimaryButton label={`Log ${formatQuickLabel(confirming.amount, goal.unit)}`} onPress={() => quickLog(goal, confirming.amount, true)} busy={quickBusy} />
                   </View>
                   <View style={styles.action}>
                     <SecondaryButton label="Cancel" onPress={() => setConfirming(null)} disabled={quickBusy} />
@@ -243,19 +246,19 @@ export default function DogScreen() {
                 </View>
               </View>
             ) : null}
+            {active && confirming?.goalId !== goal.id ? (
+              <View style={styles.actions}>
+                {quickIncrements(goal).map((amount) => (
+                  <View key={amount} style={styles.action}>
+                    <PrimaryButton label={formatQuickLabel(amount, goal.unit)} onPress={() => quickLog(goal, amount)} busy={quickBusy} />
+                  </View>
+                ))}
+              </View>
+            ) : null}
             <View style={styles.actions}>
-              {active && formatQuickLabel(goal) && confirming !== goal.id ? (
-                <View style={styles.action}>
-                  <PrimaryButton label={formatQuickLabel(goal) ?? ''} onPress={() => quickLog(goal)} busy={quickBusy} />
-                </View>
-              ) : null}
               {active ? (
                 <View style={styles.action}>
-                  {formatQuickLabel(goal) ? (
-                    <SecondaryButton label="Log other" onPress={() => router.push(`/dogs/${dog.id}/log/${goal.id}`)} />
-                  ) : (
-                    <PrimaryButton label="Log" onPress={() => router.push(`/dogs/${dog.id}/log/${goal.id}`)} />
-                  )}
+                  <SecondaryButton label="Log other" onPress={() => router.push(`/dogs/${dog.id}/log/${goal.id}`)} />
                 </View>
               ) : null}
               <View style={styles.action}>

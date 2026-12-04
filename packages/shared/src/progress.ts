@@ -153,6 +153,19 @@ export function wouldCompleteGoal(progress: Pick<GoalProgress, 'met' | 'total' |
   return !progress.met && progress.target > 0 && round2(progress.total + amount) >= progress.target;
 }
 
+/**
+ * Whether a one-tap log should ask first. "completes": the tap would meet the goal. "repeat-dose": a medication
+ * goal is already met, so another tap could record a double dose. Null: log straight away.
+ */
+export function quickLogCheck(
+  goal: Pick<DogGoal, 'metric'>,
+  progress: Pick<GoalProgress, 'met' | 'total' | 'target'>,
+  amount: number,
+): 'completes' | 'repeat-dose' | null {
+  if (goal.metric === 'medication_doses' && progress.met) return 'repeat-dose';
+  return wouldCompleteGoal(progress, amount) ? 'completes' : null;
+}
+
 /** Entries that count toward the goal's current period, newest first. */
 export function entriesInPeriod<T extends Pick<DogEntry, 'goalId' | 'loggedAt'>>(
   goal: Pick<DogGoal, 'id' | 'period'>,

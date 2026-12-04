@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   entriesInPeriod,
+  quickLogCheck,
   combineDateAndTime,
   formatTime,
   nowFormValues,
@@ -281,5 +282,20 @@ describe('wouldCompleteGoal', () => {
 
   it('avoids float noise', () => {
     expect(wouldCompleteGoal(progress(0.1, 0.3), 0.2)).toBe(true);
+  });
+});
+
+describe('quickLogCheck', () => {
+  const open = { met: false, total: 20, target: 60 };
+  it('logs straight away when the goal stays unmet', () => {
+    expect(quickLogCheck({ metric: 'walk_minutes' }, open, 15)).toBeNull();
+  });
+  it('asks when the tap would meet the goal', () => {
+    expect(quickLogCheck({ metric: 'walk_minutes' }, open, 40)).toBe('completes');
+  });
+  it('asks before a second medication dose, but not for other goals', () => {
+    const met = { met: true, total: 1, target: 1 };
+    expect(quickLogCheck({ metric: 'medication_doses' }, met, 1)).toBe('repeat-dose');
+    expect(quickLogCheck({ metric: 'walk_minutes' }, { met: true, total: 70, target: 60 }, 15)).toBeNull();
   });
 });

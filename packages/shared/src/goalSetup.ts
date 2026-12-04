@@ -11,8 +11,6 @@ export interface DogGoal {
   metric: string;
   unit: string | null;
   targetValue: number;
-  /** One typical log, for the one-tap button. Null when the goal has no quick button. */
-  quickAmount: number | null;
   period: GoalPeriod;
   source: GoalSource;
   prescribedBy: string | null;
@@ -29,8 +27,6 @@ export interface GoalFormInput {
   metric: string;
   unit: string;
   target: string;
-  /** Usual amount for the one-tap button. Empty means none. */
-  quickAmount: string;
   period: GoalPeriod;
   source: GoalSource;
   prescribedBy: string;
@@ -43,7 +39,6 @@ export interface GoalValues {
   metric: string;
   unit: string | null;
   targetValue: number;
-  quickAmount: number | null;
   period: GoalPeriod;
   source: GoalSource;
   prescribedBy: string | null;
@@ -54,7 +49,6 @@ export interface GoalFormErrors {
   label?: string;
   unit?: string;
   target?: string;
-  quickAmount?: string;
   prescribedBy?: string;
 }
 
@@ -65,11 +59,9 @@ export interface GoalTemplate {
   metric: string;
   unit: string;
   defaultTarget: number;
-  /** Starting usual amount for the one-tap button. Left out when amounts vary too much. */
-  defaultQuickAmount?: number;
   period: GoalPeriod;
   /** Other ways to count this activity, with starting values for each. The template's own unit is the default. */
-  alternatives?: Partial<Record<GoalMeasure, { target: number; quickAmount?: number }>>;
+  alternatives?: Partial<Record<GoalMeasure, { target: number }>>;
 }
 
 /**
@@ -80,18 +72,18 @@ export type GoalMeasure = 'times' | 'time' | 'other';
 
 export const GOAL_TEMPLATES: readonly GoalTemplate[] = [
   {
-    key: 'walk', label: 'Daily walk', metric: 'walk_minutes', unit: 'minutes', defaultTarget: 60, defaultQuickAmount: 30, period: 'daily',
-    alternatives: { times: { target: 2, quickAmount: 1 } },
+    key: 'walk', label: 'Daily walk', metric: 'walk_minutes', unit: 'minutes', defaultTarget: 60, period: 'daily',
+    alternatives: { times: { target: 2 } },
   },
   { key: 'steps', label: 'Daily steps', metric: 'steps', unit: 'steps', defaultTarget: 8000, period: 'daily' },
   {
-    key: 'play', label: 'Active play', metric: 'play_minutes', unit: 'minutes', defaultTarget: 30, defaultQuickAmount: 15, period: 'daily',
-    alternatives: { times: { target: 2, quickAmount: 1 } },
+    key: 'play', label: 'Active play', metric: 'play_minutes', unit: 'minutes', defaultTarget: 30, period: 'daily',
+    alternatives: { times: { target: 2 } },
   },
   {
     key: 'sleep', label: 'Sleep', metric: 'sleep_hours', unit: 'hours', defaultTarget: 12, period: 'daily' },
-  { key: 'meals', label: 'Meals', metric: 'meals', unit: 'meals', defaultTarget: 2, defaultQuickAmount: 1, period: 'daily' },
-  { key: 'medication', label: 'Medication doses', metric: 'medication_doses', unit: 'doses', defaultTarget: 1, defaultQuickAmount: 1, period: 'daily' },
+  { key: 'meals', label: 'Meals', metric: 'meals', unit: 'meals', defaultTarget: 2, period: 'daily' },
+  { key: 'medication', label: 'Medication doses', metric: 'medication_doses', unit: 'doses', defaultTarget: 1, period: 'daily' },
 ] as const;
 
 export const MAX_GOAL_LABEL_LENGTH = 80;
@@ -117,12 +109,10 @@ export function templateMeasures(template: GoalTemplate): GoalMeasure[] {
   return MEASURE_ORDER.filter((m) => m === own || template.alternatives?.[m] !== undefined);
 }
 
-/** A template's starting target and usual amount when counted the given way, or null if it cannot be. */
-export function templateDefaults(template: GoalTemplate, measure: GoalMeasure): { target: number; quickAmount?: number } | null {
+/** A template's starting target when counted the given way, or null if it cannot be. */
+export function templateDefaults(template: GoalTemplate, measure: GoalMeasure): { target: number } | null {
   if (measure === measureOfUnit(template.unit)) {
-    return template.defaultQuickAmount !== undefined
-      ? { target: template.defaultTarget, quickAmount: template.defaultQuickAmount }
-      : { target: template.defaultTarget };
+    return { target: template.defaultTarget };
   }
   return template.alternatives?.[measure] ?? null;
 }
@@ -141,7 +131,6 @@ export function formInputFromTemplate(template: GoalTemplate | null, measure?: G
     metric: template ? retargetMetric(template.metric, unit) : '',
     unit,
     target: defaults ? formatAmount(defaults.target, unit) : '',
-    quickAmount: defaults?.quickAmount !== undefined ? formatAmount(defaults.quickAmount, unit) : '',
     period: template?.period ?? 'daily',
     source: 'self',
     prescribedBy: '',
@@ -156,7 +145,6 @@ export function formInputFromGoal(goal: DogGoal): GoalFormInput {
     metric: goal.metric,
     unit: goal.unit ?? '',
     target: formatAmount(goal.targetValue, goal.unit),
-    quickAmount: goal.quickAmount === null ? '' : formatAmount(goal.quickAmount, goal.unit),
     period: goal.period,
     source: goal.source,
     prescribedBy: goal.prescribedBy ?? '',
@@ -219,17 +207,6 @@ export function validateGoal(input: GoalFormInput): GoalFormErrors {
   else if (target <= 0) errors.target = 'The target must be more than zero.';
   else if (target > MAX_GOAL_TARGET) errors.target = 'That number is too large.';
 
-  if (input.quickAmount.trim().length > 0) {
-    const quick = parseAmount(input.quickAmount, input.unit);
-    if (quick === null) {
-      errors.quickAmount = isTimeUnit(input.unit)
-        ? 'Enter hours and minutes, like 00:30, or leave it empty.'
-        : 'Enter a number, for example 30, or leave it empty.';
-    }
-    else if (quick <= 0) errors.quickAmount = 'The expectation must be more than zero.';
-    else if (quick > MAX_GOAL_TARGET) errors.quickAmount = 'That number is too large.';
-  }
-
   if (input.source === 'vet' && prescribedBy.length > MAX_PRESCRIBER_LENGTH) {
     errors.prescribedBy = `Use ${MAX_PRESCRIBER_LENGTH} characters or fewer.`;
   }
@@ -247,7 +224,6 @@ export function parseGoalInput(input: GoalFormInput): GoalValues {
     metric: input.metric.trim() || customMetricFor(label),
     unit: unit.length > 0 ? unit : null,
     targetValue: parseAmount(input.target, input.unit) ?? 0,
-    quickAmount: input.quickAmount.trim().length > 0 ? parseAmount(input.quickAmount, input.unit) : null,
     period: input.period,
     source: input.source,
     // The database only allows a prescriber on vet-set goals.
@@ -281,12 +257,29 @@ export function describeGoalSource(goal: Pick<DogGoal, 'source' | 'prescribedBy'
   return goal.prescribedBy ? `Set by your vet (${goal.prescribedBy})` : 'Set by your vet';
 }
 
-/** The one-tap button's label, such as "+0:30" for time or "+1 meal". Null when the goal has no usual amount. */
-export function formatQuickLabel(goal: Pick<DogGoal, 'quickAmount' | 'unit'>): string | null {
-  if (goal.quickAmount === null) return null;
-  const amount = formatAmount(goal.quickAmount, goal.unit);
-  if (!goal.unit || isTimeUnit(goal.unit)) return `+${amount}`;
-  return `+${amount} ${goal.quickAmount === 1 ? singular(goal.unit) : goal.unit}`;
+/**
+ * The one-tap amounts for a goal, smallest first. They depend only on the unit (and, for a custom unit,
+ * the size of the target), never on a saved "usual amount", so every goal gets buttons.
+ */
+export function quickIncrements(goal: Pick<DogGoal, 'unit' | 'targetValue'>): number[] {
+  const unit = (goal.unit ?? '').toLowerCase();
+  if (!KNOWN_UNITS.has(unit)) {
+    // A custom unit: pick sizes that suit the target, so "grams" and "cups" both get sensible buttons.
+    if (goal.targetValue >= 1000) return [100, 500];
+    if (goal.targetValue >= 100) return [10, 50];
+    if (goal.targetValue >= 20) return [5, 10];
+    return [1];
+  }
+  return adjustSteps(goal.unit);
+}
+
+const KNOWN_UNITS = new Set(['minutes', 'minute', 'hours', 'hour', 'steps', 'step', 'times', 'time', 'meals', 'meal', 'doses', 'dose']);
+
+/** A one-tap button's label for an amount, such as "+00:30" for time or "+1 meal". */
+export function formatQuickLabel(amount: number, unit: string | null): string {
+  const text = formatAmount(amount, unit);
+  if (!unit || isTimeUnit(unit)) return `+${text}`;
+  return `+${text} ${amount === 1 ? singular(unit) : unit}`;
 }
 
 /**
