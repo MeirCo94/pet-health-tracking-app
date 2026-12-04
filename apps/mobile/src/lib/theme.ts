@@ -34,7 +34,7 @@ export interface Theme {
 
 const light: Theme = {
   scheme: 'light',
-  background: '#fdd835',
+  background: '#f4ca11',
   surface: '#ffffff',
   onSurface: '#4400ba',
   text: '#272727',
@@ -44,11 +44,11 @@ const light: Theme = {
   primaryText: '#ffffff',
   action: '#ffffff',
   onAction: '#4400ba',
-  accent: '#9951fd',
+  accent: '#8438ef',
   track: '#ffffff',
   placeholder: '#6a5a9e',
-  error: '#b3261e',
-  info: '#1d6b3a',
+  error: '#a3201a',
+  info: '#17592f',
 };
 
 const dark: Theme = {
