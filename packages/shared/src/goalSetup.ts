@@ -193,7 +193,8 @@ export function validateGoal(input: GoalFormInput): GoalFormErrors {
   if (label.length === 0) errors.label = 'Give the goal a name.';
   else if (label.length > MAX_GOAL_LABEL_LENGTH) errors.label = `Use ${MAX_GOAL_LABEL_LENGTH} characters or fewer.`;
 
-  if (unit.length > MAX_GOAL_UNIT_LENGTH) errors.unit = `Use ${MAX_GOAL_UNIT_LENGTH} characters or fewer.`;
+  if (unit.length === 0) errors.unit = 'Enter what you are counting, such as walks or cups.';
+  else if (unit.length > MAX_GOAL_UNIT_LENGTH) errors.unit = `Use ${MAX_GOAL_UNIT_LENGTH} characters or fewer.`;
 
   const target = parseAmount(input.target, input.unit);
   if (input.target.trim().length === 0) errors.target = 'Enter a target.';

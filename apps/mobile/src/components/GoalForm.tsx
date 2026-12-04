@@ -124,6 +124,8 @@ export function GoalForm({
   async function submit() {
     if (busy) return;
     const found = validateGoal(form);
+    // Goals saved before units were required keep an empty unit once activity is logged, because it cannot change.
+    if (unitLocked && form.unit.trim().length === 0) delete found.unit;
     setErrors(found);
     setSubmitError(null);
     if (found.label || found.unit || found.target || found.prescribedBy) return;
@@ -187,12 +189,12 @@ export function GoalForm({
 
       {measure === 'other' ? (
         <TextField
-          label="Unit (optional)"
+          label="Unit"
           value={form.unit}
           onChangeText={(v) => set('unit', v)}
           autoCapitalize="none"
           autoComplete="off"
-          placeholder="cups"
+          placeholder="walks, cups, …"
           error={errors.unit}
           hint={unitLocked ? 'The unit cannot change once activity is logged. Add a new goal to use a different unit.' : undefined}
           editable={!busy && !unitLocked}
