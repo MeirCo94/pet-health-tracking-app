@@ -39,7 +39,7 @@ export interface Theme {
 const light: Theme = {
   scheme: 'light',
   background: '#f4ca11',
-  card: '#fbe27a',
+  card: '#f7d23a',
   surface: '#fdfdfd',
   onSurface: '#4400ba',
   text: '#272727',
