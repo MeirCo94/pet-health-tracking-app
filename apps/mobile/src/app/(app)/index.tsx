@@ -50,7 +50,7 @@ export default function HomeScreen() {
         {dogs === null && !error ? <ActivityIndicator accessibilityLabel="Loading dogs" style={styles.block} /> : null}
 
         {dogs && dogs.length === 0 ? (
-          <View style={[styles.empty, { backgroundColor: theme.background, borderColor: theme.border }]}>
+          <View style={[styles.empty, { backgroundColor: theme.card, borderColor: theme.border }]}>
             <Text style={[styles.emptyTitle, { color: theme.text }]}>No dogs yet</Text>
             <Text style={{ color: theme.muted, fontSize: 15 }}>
               Add your first dog to start setting goals and tracking how they are doing.
@@ -69,7 +69,7 @@ export default function HomeScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={`${dog.name}${details ? `, ${details}` : ''}`}
                   onPress={() => router.push(`/dogs/${dog.id}`)}
-                  style={[styles.card, { backgroundColor: theme.background, borderColor: theme.border }]}
+                  style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}
                 >
                   <Text style={[styles.cardTitle, { color: theme.text }]}>{dog.name}</Text>
                   <Text style={{ color: theme.muted, fontSize: 14 }}>{details || 'No details yet'}</Text>
@@ -96,9 +96,9 @@ const styles = StyleSheet.create({
   container: { padding: 24, gap: 16, maxWidth: 560, width: '100%', alignSelf: 'center' },
   title: { fontSize: 28, fontWeight: '700' },
   block: { gap: 12 },
-  empty: { borderWidth: 1, borderRadius: 14, padding: 20, gap: 12 },
+  empty: { borderWidth: 1, borderRadius: 12, padding: 20, gap: 12 },
   emptyTitle: { fontSize: 18, fontWeight: '600' },
-  card: { borderWidth: 1, borderRadius: 14, padding: 16, gap: 4 },
+  card: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 4 },
   cardTitle: { fontSize: 18, fontWeight: '600' },
   account: { marginTop: 24, paddingTop: 16, borderTopWidth: 1, gap: 12 },
 });

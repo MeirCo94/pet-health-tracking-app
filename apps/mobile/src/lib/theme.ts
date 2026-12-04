@@ -8,6 +8,8 @@ export interface Theme {
   scheme: 'light' | 'dark';
   /** Screen background. */
   background: string;
+  /** Card fill: a step lighter than `background`. Text on it uses the usual text colours. */
+  card: string;
   /** Input fill. White in both themes; type on it uses `onSurface`. */
   surface: string;
   onSurface: string;
@@ -35,6 +37,7 @@ export interface Theme {
 const light: Theme = {
   scheme: 'light',
   background: '#f4ca11',
+  card: '#fbe27a',
   surface: '#fdfdfd',
   onSurface: '#4400ba',
   text: '#272727',
@@ -54,6 +57,7 @@ const light: Theme = {
 const dark: Theme = {
   scheme: 'dark',
   background: '#4400ba',
+  card: '#5224c4',
   surface: '#fdfdfd',
   onSurface: '#4400ba',
   text: '#f4ca11',

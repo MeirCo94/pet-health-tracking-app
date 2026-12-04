@@ -146,7 +146,7 @@ export default function DogScreen() {
       </View>
       <Text style={[styles.title, { color: theme.text, textAlign: 'center' }]}>{dog.name}</Text>
 
-      <View style={[styles.card, { backgroundColor: theme.background, borderColor: theme.border }]}>
+      <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
         {rows.map(([label, value]) => (
           <View key={label} style={styles.row}>
             <Text style={{ color: theme.muted, fontSize: 15 }}>{label}</Text>
@@ -167,7 +167,7 @@ export default function DogScreen() {
       {goalList.goals === null && !goalList.error ? <ActivityIndicator accessibilityLabel="Loading goals" /> : null}
 
       {goalList.goals && goalList.goals.length === 0 ? (
-        <View style={[styles.card, { backgroundColor: theme.background, borderColor: theme.border }]}>
+        <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
           <Text style={{ color: theme.muted, fontSize: 15 }}>
             No goals yet. Add one, such as a daily walk, to start tracking how {dog.name} is doing.
           </Text>
@@ -189,7 +189,7 @@ export default function DogScreen() {
         return (
           <View
             key={goal.id}
-            style={[styles.card, { backgroundColor: theme.background, borderColor: theme.border, opacity: active ? 1 : 0.7 }]}
+            style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border, opacity: active ? 1 : 0.7 }]}
           >
             <View style={styles.goalHeader}>
               <Text style={[styles.goalTitle, { color: theme.text }]}>{goal.label}</Text>
@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
   container: { padding: 24, gap: 16, maxWidth: 560, width: '100%', alignSelf: 'center' },
   loading: { marginTop: 48 },
   title: { fontSize: 28, fontWeight: '700' },
-  card: { borderWidth: 1, borderRadius: 14, padding: 16, gap: 10 },
+  card: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 10 },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
   sectionTitle: { fontSize: 20, fontWeight: '700', marginTop: 8 },
   block: { gap: 12 },
