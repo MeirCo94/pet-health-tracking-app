@@ -20,12 +20,12 @@ export function PrimaryButton({
       accessibilityState={{ disabled: busy }}
       disabled={busy}
       onPress={onPress}
-      style={[styles.button, { backgroundColor: theme.primary, opacity: busy ? 0.7 : 1 }]}
+      style={[styles.button, styles.outlined, { backgroundColor: theme.action, borderColor: theme.border, opacity: busy ? 0.7 : 1 }]}
     >
       {busy ? (
-        <ActivityIndicator color={theme.primaryText} />
+        <ActivityIndicator color={theme.onAction} />
       ) : (
-        <Text style={[styles.buttonText, { color: theme.primaryText }]}>{label}</Text>
+        <Text style={[styles.buttonText, { color: theme.onAction }]}>{label}</Text>
       )}
     </Pressable>
   );
@@ -43,14 +43,14 @@ export function SecondaryButton({
   danger?: boolean;
 }) {
   const theme = useTheme();
-  const color = danger ? theme.error : theme.text;
+  const color = danger ? theme.error : theme.primary;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={[styles.button, styles.secondary, { borderColor: danger ? theme.error : theme.border, opacity: disabled ? 0.6 : 1 }]}
+      style={[styles.button, styles.outlined, { borderColor: danger ? theme.error : theme.border, opacity: disabled ? 0.6 : 1 }]}
     >
       <Text style={[styles.buttonText, { color }]}>{label}</Text>
     </Pressable>
@@ -64,11 +64,11 @@ export function TextField({ label, error, hint, ...props }: TextInputProps & { l
       <Text style={[styles.label, { color: theme.text }]}>{label}</Text>
       <TextInput
         accessibilityLabel={label}
-        placeholderTextColor={theme.muted}
+        placeholderTextColor={theme.placeholder}
         {...props}
         style={[
           styles.input,
-          { color: theme.text, borderColor: error ? theme.error : theme.border, backgroundColor: theme.surface },
+          { color: theme.onSurface, borderColor: error ? theme.error : theme.border, backgroundColor: theme.surface },
         ]}
       />
       {hint && !error ? <Text style={[styles.hint, { color: theme.muted }]}>{hint}</Text> : null}
@@ -118,13 +118,13 @@ export function ChoiceGroup<T extends string>({
               style={[
                 styles.choice,
                 {
-                  backgroundColor: selected ? theme.primary : theme.surface,
+                  backgroundColor: selected ? theme.primary : 'transparent',
                   borderColor: selected ? theme.primary : theme.border,
                   opacity: disabled ? 0.6 : 1,
                 },
               ]}
             >
-              <Text style={{ color: selected ? theme.primaryText : theme.text, fontSize: 15, fontWeight: selected ? '600' : '400' }}>
+              <Text style={{ color: selected ? theme.primaryText : theme.primary, fontSize: 15, fontWeight: selected ? '600' : '400' }}>
                 {option.label}
               </Text>
             </Pressable>
@@ -175,14 +175,14 @@ export function DateField({
       onChange: (event: { target: { value: string } }) => onChange(event.target.value),
       style: {
         border: `1px solid ${error ? theme.error : theme.border}`,
-        borderRadius: 10,
+        borderRadius: 6,
         padding: '12px 14px',
         fontSize: 16,
         minHeight: 48,
         boxSizing: 'border-box',
         backgroundColor: theme.surface,
-        color: theme.text,
-        colorScheme: theme.background === '#ffffff' ? 'light' : 'dark',
+        color: theme.onSurface,
+        colorScheme: 'light',
         fontFamily: 'inherit',
       },
     });
@@ -220,7 +220,7 @@ export function DateField({
         }
         style={[styles.input, { borderColor: error ? theme.error : theme.border, backgroundColor: theme.surface, opacity: disabled ? 0.6 : 1 }]}
       >
-        <Text style={{ color: theme.text, fontSize: 16 }}>{text}</Text>
+        <Text style={{ color: theme.onSurface, fontSize: 16 }}>{text}</Text>
       </Pressable>
     );
   }
@@ -243,9 +243,9 @@ export function ProgressBar({ percent, met = false, label }: { percent: number; 
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       accessibilityValue={{ min: 0, max: 100, now: clamped }}
-      style={[styles.track, { backgroundColor: theme.border }]}
+      style={[styles.track, { backgroundColor: theme.track }]}
     >
-      <View style={{ width: `${clamped}%`, height: '100%', backgroundColor: met ? theme.info : theme.primary }} />
+      <View style={{ width: `${clamped}%`, height: '100%', backgroundColor: met ? theme.info : theme.accent }} />
     </View>
   );
 }
@@ -284,7 +284,7 @@ export function AmountStepper({
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={() => change(kind === 'minus' ? -amount : amount)}
-      style={[styles.chip, { borderColor: theme.border, opacity: disabled ? 0.6 : 1 }]}
+      style={[styles.chip, { borderColor: kind === 'minus' ? theme.error : theme.info, opacity: disabled ? 0.6 : 1 }]}
     >
       <Text style={{ color: kind === 'minus' ? theme.error : theme.info, fontSize: 15, fontWeight: '600' }}>
         {kind === 'minus' ? '−' : '+'}
@@ -318,7 +318,7 @@ export function AmountStepper({
           editable={!disabled}
           style={[
             styles.stepperInput,
-            { color: theme.text, borderColor: error ? theme.error : theme.text, backgroundColor: theme.background },
+            { color: theme.onSurface, borderColor: error ? theme.error : theme.border, backgroundColor: theme.surface },
           ]}
         />
         <Pressable
@@ -351,24 +351,24 @@ const styles = StyleSheet.create({
   stepperInput: {
     minWidth: 140,
     borderWidth: 2,
-    borderRadius: 10,
+    borderRadius: 6,
     paddingVertical: 10,
     paddingHorizontal: 12,
     fontSize: 36,
     textAlign: 'center',
   },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
-  chip: { borderWidth: 1, borderRadius: 10, minHeight: 44, minWidth: 64, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+  chip: { borderWidth: 2, borderRadius: 6, minHeight: 44, minWidth: 64, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   pickerRow: { alignItems: 'flex-start' },
   track: { height: 8, borderRadius: 4, overflow: 'hidden' },
-  button: { minHeight: 48, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
+  button: { minHeight: 48, borderRadius: 6, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
   buttonText: { fontSize: 16, fontWeight: '600' },
-  secondary: { borderWidth: 1 },
+  outlined: { borderWidth: 2 },
   field: { gap: 6 },
   label: { fontSize: 14, fontWeight: '600' },
-  input: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
+  input: { borderWidth: 2, borderRadius: 6, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
   hint: { fontSize: 13 },
   errorText: { fontSize: 14 },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  choice: { borderWidth: 1, borderRadius: 999, paddingVertical: 10, paddingHorizontal: 16, minHeight: 44, justifyContent: 'center' },
+  choice: { borderWidth: 2, borderRadius: 999, paddingVertical: 10, paddingHorizontal: 16, minHeight: 44, justifyContent: 'center' },
 });

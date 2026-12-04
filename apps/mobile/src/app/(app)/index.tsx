@@ -49,7 +49,7 @@ export default function HomeScreen() {
         {dogs === null && !error ? <ActivityIndicator accessibilityLabel="Loading dogs" style={styles.block} /> : null}
 
         {dogs && dogs.length === 0 ? (
-          <View style={[styles.empty, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <View style={[styles.empty, { backgroundColor: theme.background, borderColor: theme.border }]}>
             <Text style={[styles.emptyTitle, { color: theme.text }]}>No dogs yet</Text>
             <Text style={{ color: theme.muted, fontSize: 15 }}>
               Add your first dog to start setting goals and tracking how they are doing.
@@ -68,7 +68,7 @@ export default function HomeScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={`${dog.name}${details ? `, ${details}` : ''}`}
                   onPress={() => router.push(`/dogs/${dog.id}`)}
-                  style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}
+                  style={[styles.card, { backgroundColor: theme.background, borderColor: theme.border }]}
                 >
                   <Text style={[styles.cardTitle, { color: theme.text }]}>{dog.name}</Text>
                   <Text style={{ color: theme.muted, fontSize: 14 }}>{details || 'No details yet'}</Text>

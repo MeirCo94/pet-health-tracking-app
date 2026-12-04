@@ -1,38 +1,72 @@
 import { useColorScheme } from 'react-native';
 
+/**
+ * Colour tokens from the Watchdog design system. Light is the yellow screen,
+ * dark is the purple one. Keep names and values in step with the design system.
+ */
 export interface Theme {
+  scheme: 'light' | 'dark';
+  /** Screen background. */
   background: string;
+  /** Input fill. White in both themes; type on it uses `onSurface`. */
   surface: string;
+  onSurface: string;
+  /** Body text on `background`. */
   text: string;
   muted: string;
+  /** Outlines of buttons, chips and inputs. */
   border: string;
+  /** Brand text and selected state. */
   primary: string;
   primaryText: string;
+  /** Main button fill and its label. */
+  action: string;
+  onAction: string;
+  /** Progress fill, and the empty track behind it. */
+  accent: string;
+  track: string;
+  /** Hint text inside inputs, readable on `surface`. */
+  placeholder: string;
   error: string;
+  /** Goal met and the add chip (`success` in the design system). */
   info: string;
 }
 
 const light: Theme = {
-  background: '#ffffff',
-  surface: '#f4f5f7',
-  text: '#14171c',
-  muted: '#5b6472',
-  border: '#d4d8df',
-  primary: '#2456d6',
+  scheme: 'light',
+  background: '#fdd835',
+  surface: '#ffffff',
+  onSurface: '#4400ba',
+  text: '#272727',
+  muted: '#4a4a4a',
+  border: '#4400ba',
+  primary: '#4400ba',
   primaryText: '#ffffff',
+  action: '#ffffff',
+  onAction: '#4400ba',
+  accent: '#9951fd',
+  track: '#ffffff',
+  placeholder: '#6a5a9e',
   error: '#b3261e',
   info: '#1d6b3a',
 };
 
 const dark: Theme = {
-  background: '#0f1115',
-  surface: '#1a1d23',
-  text: '#f1f3f6',
-  muted: '#9aa3b2',
-  border: '#343944',
-  primary: '#6c94ff',
-  primaryText: '#0f1115',
-  error: '#ff8a80',
+  scheme: 'dark',
+  background: '#4400ba',
+  surface: '#ffffff',
+  onSurface: '#4400ba',
+  text: '#fdd835',
+  muted: '#d9ccff',
+  border: '#fdd835',
+  primary: '#fdd835',
+  primaryText: '#4400ba',
+  action: '#fdd835',
+  onAction: '#4400ba',
+  accent: '#b98cff',
+  track: '#6a3fd0',
+  placeholder: '#6a5a9e',
+  error: '#ffb4ab',
   info: '#7fd39b',
 };
 

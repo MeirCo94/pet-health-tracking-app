@@ -66,7 +66,7 @@ export default function SignInScreen() {
     setNotice(null);
   }
 
-  const inputStyle = [styles.input, { color: theme.text, borderColor: theme.border, backgroundColor: theme.surface }];
+  const inputStyle = [styles.input, { color: theme.onSurface, borderColor: theme.border, backgroundColor: theme.surface }];
 
   return (
     <KeyboardAvoidingView
@@ -134,12 +134,12 @@ export default function SignInScreen() {
           accessibilityState={{ disabled: busy }}
           onPress={submit}
           disabled={busy}
-          style={[styles.primaryButton, { backgroundColor: theme.primary, opacity: busy ? 0.7 : 1 }]}
+          style={[styles.primaryButton, { backgroundColor: theme.action, borderColor: theme.border, opacity: busy ? 0.7 : 1 }]}
         >
           {busy ? (
-            <ActivityIndicator color={theme.primaryText} />
+            <ActivityIndicator color={theme.onAction} />
           ) : (
-            <Text style={[styles.primaryButtonText, { color: theme.primaryText }]}>
+            <Text style={[styles.primaryButtonText, { color: theme.onAction }]}>
               {isSignUp ? 'Create account' : 'Sign in'}
             </Text>
           )}
@@ -162,10 +162,10 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 16, marginBottom: 8 },
   field: { gap: 6 },
   label: { fontSize: 14, fontWeight: '600' },
-  input: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
+  input: { borderWidth: 2, borderRadius: 6, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
   fieldError: { fontSize: 13 },
   notice: { fontSize: 14 },
-  primaryButton: { minHeight: 48, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
+  primaryButton: { minHeight: 48, borderRadius: 6, borderWidth: 2, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
   primaryButtonText: { fontSize: 16, fontWeight: '600' },
   switchButton: { alignItems: 'center', paddingVertical: 8 },
 });
