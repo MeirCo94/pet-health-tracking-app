@@ -1,17 +1,8 @@
 import { normalizeEmail, validateCredentials, type AuthMode, type CredentialErrors } from '@watchdog/shared';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '../components/Text';
 import { supabase } from '../lib/supabase';
 import { useTheme } from '../lib/theme';
 

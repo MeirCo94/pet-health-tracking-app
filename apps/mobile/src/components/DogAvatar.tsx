@@ -1,6 +1,7 @@
 import { dogInitial } from '@watchdog/shared';
 import { useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
+import { Text } from './Text';
 import { useTheme } from '../lib/theme';
 
 /** A round photo of the dog, or the first letter of its name when there is no photo. */

@@ -1,6 +1,7 @@
 import { DELETE_CONFIRMATION_WORD, exportFileName, isDeleteConfirmed, serializeExport } from '@watchdog/shared';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../../components/Text';
 import { ErrorMessage, PrimaryButton, SecondaryButton, TextField } from '../../components/ui';
 import { deleteAccount, finishSignOut, loadAccountExport } from '../../lib/account';
 import { useSession } from '../../lib/auth';

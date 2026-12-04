@@ -1,7 +1,8 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { adjustValue, displayUnit, formatAmount, isTimeUnit, maskTimeInput, parseAmount, parseDate, toLocalDateString } from '@watchdog/shared';
 import { createElement, type ReactNode } from 'react';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, View, type TextInputProps } from 'react-native';
+import { Text, TextInput } from './Text';
 import { useTheme } from '../lib/theme';
 
 export function PrimaryButton({

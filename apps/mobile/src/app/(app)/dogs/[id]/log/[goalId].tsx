@@ -11,7 +11,8 @@ import {
 } from '@watchdog/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../../../../../components/Text';
 import { DateField, ErrorMessage, PrimaryButton, ProgressBar, SecondaryButton, TextField } from '../../../../../components/ui';
 import { createEntry, deleteEntry } from '../../../../../lib/entries';
 import { useTheme } from '../../../../../lib/theme';

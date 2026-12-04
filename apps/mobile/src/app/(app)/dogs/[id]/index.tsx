@@ -1,7 +1,8 @@
 import { describeGoalSource, displayUnit, formatAge, formatAmount, formatGoalTarget, formatQuickLabel, quickIncrements, quickLogCheck, summarizeGoal, type DogGoal } from '@watchdog/shared';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../../../../components/Text';
 import { DogAvatar } from '../../../../components/DogAvatar';
 import { ErrorMessage, PrimaryButton, ProgressBar, SecondaryButton } from '../../../../components/ui';
 import { chooseAndUploadPhoto, removePhoto, usePhotoUrl } from '../../../../lib/dogPhotos';

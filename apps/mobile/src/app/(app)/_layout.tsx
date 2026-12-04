@@ -8,6 +8,7 @@ export default function AppLayout() {
       screenOptions={{
         headerStyle: { backgroundColor: theme.background },
         headerTintColor: theme.text,
+        headerTitleStyle: { fontFamily: 'Inter_600SemiBold' },
         headerShadowVisible: false,
         contentStyle: { backgroundColor: theme.background },
       }}
