@@ -104,7 +104,7 @@ export default function SettingsScreen() {
         <PrimaryButton label="Export my data" onPress={exportData} busy={exporting} />
       </View>
 
-      <View style={[styles.block, styles.danger, { borderTopColor: theme.border }]}>
+      <View style={[styles.block, styles.danger, { borderTopColor: theme.borderSubtle }]}>
         <Text style={[styles.heading, { color: theme.text }]}>Delete account</Text>
         <Text style={{ color: theme.muted, fontSize: 14 }}>
           This permanently deletes your account and all of your dogs, goals and logged activity. It cannot be undone.

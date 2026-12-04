@@ -179,7 +179,7 @@ export default function LogScreen() {
       </View>
 
       {logged.length > 0 ? (
-        <View style={[styles.block, { borderTopColor: theme.border }, styles.history]}>
+        <View style={[styles.block, { borderTopColor: theme.borderSubtle }, styles.history]}>
           <Text style={[styles.heading, { color: theme.text }]}>Logged {goal.period === 'daily' ? 'today' : 'this week'}</Text>
           {removeError ? <ErrorMessage>{removeError}</ErrorMessage> : null}
           {logged.map((entry) => (

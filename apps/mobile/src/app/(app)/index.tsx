@@ -50,7 +50,7 @@ export default function HomeScreen() {
         {dogs === null && !error ? <ActivityIndicator accessibilityLabel="Loading dogs" style={styles.block} /> : null}
 
         {dogs && dogs.length === 0 ? (
-          <View style={[styles.empty, { backgroundColor: theme.card, borderColor: theme.border }]}>
+          <View style={[styles.empty, { backgroundColor: theme.card, borderColor: theme.borderSubtle }]}>
             <Text style={[styles.emptyTitle, { color: theme.text }]}>No dogs yet</Text>
             <Text style={{ color: theme.muted, fontSize: 14 }}>
               Add your first dog to start setting goals and tracking how they are doing.
@@ -69,7 +69,7 @@ export default function HomeScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={`${dog.name}${details ? `, ${details}` : ''}`}
                   onPress={() => router.push(`/dogs/${dog.id}`)}
-                  style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}
+                  style={[styles.card, { backgroundColor: theme.card, borderColor: theme.borderSubtle }]}
                 >
                   <Text style={[styles.cardTitle, { color: theme.text }]}>{dog.name}</Text>
                   <Text style={{ color: theme.muted, fontSize: 14 }}>{details || 'No details yet'}</Text>
@@ -80,7 +80,7 @@ export default function HomeScreen() {
           </>
         ) : null}
 
-        <View style={[styles.account, { borderTopColor: theme.border }]}>
+        <View style={[styles.account, { borderTopColor: theme.borderSubtle }]}>
           <Text style={{ color: theme.muted, fontSize: 14 }}>Signed in as {session?.user.email ?? 'unknown'}</Text>
           {signOutError ? <ErrorMessage>{signOutError}</ErrorMessage> : null}
           <SecondaryButton label="Settings" onPress={() => router.push('/settings')} />

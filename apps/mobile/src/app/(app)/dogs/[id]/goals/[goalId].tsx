@@ -83,7 +83,7 @@ export default function EditGoalScreen() {
         }}
       />
 
-      <View style={[styles.danger, { borderTopColor: theme.border }]}>
+      <View style={[styles.danger, { borderTopColor: theme.borderSubtle }]}>
         {confirming ? (
           <View style={styles.confirm}>
             <Text style={{ color: theme.text, fontSize: 16 }}>

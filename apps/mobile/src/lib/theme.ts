@@ -18,6 +18,8 @@ export interface Theme {
   muted: string;
   /** Outlines of buttons, chips and inputs. */
   border: string;
+  /** Quieter outline for cards and divider lines. */
+  borderSubtle: string;
   /** Brand text and selected state. */
   primary: string;
   primaryText: string;
@@ -43,6 +45,7 @@ const light: Theme = {
   text: '#272727',
   muted: '#4a4a4a',
   border: '#4400ba',
+  borderSubtle: '#8c4bf0',
   primary: '#4400ba',
   primaryText: '#fdfdfd',
   action: '#fdfdfd',
@@ -63,6 +66,7 @@ const dark: Theme = {
   text: '#f4ca11',
   muted: '#d9ccff',
   border: '#f4ca11',
+  borderSubtle: '#b98cff',
   primary: '#f4ca11',
   primaryText: '#4400ba',
   action: '#f4ca11',
