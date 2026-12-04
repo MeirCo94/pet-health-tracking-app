@@ -1,5 +1,5 @@
 import { parseDate, toLocalDateString } from './dogs';
-import { formatNumber, MAX_GOAL_TARGET, parseTarget, singular } from './goalSetup';
+import { formatAmount, measureOfUnit, MAX_GOAL_TARGET, parseAmount, singular } from './goalSetup';
 import type { DogGoal, GoalPeriod } from './goalSetup';
 
 export const MAX_ENTRY_NOTE_LENGTH = 500;
@@ -133,7 +133,7 @@ export function summarizeGoal(
   const total = round2(sum);
   const target = goal.targetValue;
   const met = target > 0 && total >= target;
-  const unit = goal.unit ? ` ${target === 1 ? singular(goal.unit) : goal.unit}` : '';
+  const unit = goal.unit ? ` ${target === 1 && measureOfUnit(goal.unit) !== 'hours' ? singular(goal.unit) : goal.unit}` : '';
   return {
     goalId: goal.id,
     total,
@@ -141,7 +141,7 @@ export function summarizeGoal(
     percent: target > 0 ? Math.min(100, Math.round((total / target) * 100)) : 0,
     met,
     remaining: round2(Math.max(0, target - total)),
-    text: `${formatNumber(total)} of ${formatNumber(target)}${unit} ${goal.period === 'daily' ? 'today' : 'this week'}`,
+    text: `${formatAmount(total, goal.unit)} of ${formatAmount(target, goal.unit)}${unit} ${goal.period === 'daily' ? 'today' : 'this week'}`,
   };
 }
 
@@ -168,11 +168,16 @@ export function entriesInPeriod<T extends Pick<DogEntry, 'goalId' | 'loggedAt'>>
     .sort((a, b) => new Date(b.loggedAt).getTime() - new Date(a.loggedAt).getTime());
 }
 
-export function validateEntry(input: EntryFormInput, now: Date = new Date()): EntryFormErrors {
+export function validateEntry(input: EntryFormInput, now: Date = new Date(), unit: string | null = null): EntryFormErrors {
   const errors: EntryFormErrors = {};
-  const value = parseTarget(input.value);
+  const value = parseAmount(input.value, unit);
   if (input.value.trim().length === 0) errors.value = 'Enter an amount.';
-  else if (value === null) errors.value = 'Enter a number, for example 30. Use at most 2 decimal places.';
+  else if (value === null) {
+    errors.value =
+      measureOfUnit(unit) === 'hours'
+        ? 'Enter hours and minutes, like 1:30.'
+        : 'Enter a number, for example 30. Use at most 2 decimal places.';
+  }
   else if (value <= 0) errors.value = 'The amount must be more than zero.';
   else if (value > MAX_GOAL_TARGET) errors.value = 'That number is too large.';
 
@@ -191,10 +196,10 @@ export function validateEntry(input: EntryFormInput, now: Date = new Date()): En
 }
 
 /** Cleans form text for saving. Call only after validateEntry finds no errors. */
-export function parseEntryInput(input: EntryFormInput): EntryValues {
+export function parseEntryInput(input: EntryFormInput, unit: string | null = null): EntryValues {
   const note = input.note.trim();
   return {
-    value: parseTarget(input.value) ?? 0,
+    value: parseAmount(input.value, unit) ?? 0,
     loggedAt: combineDateAndTime(input.date, input.time) ?? new Date(),
     note: note.length > 0 ? note : null,
   };

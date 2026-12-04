@@ -68,13 +68,27 @@ export interface GoalTemplate {
   /** Starting usual amount for the one-tap button. Left out when amounts vary too much. */
   defaultQuickAmount?: number;
   period: GoalPeriod;
+  /** Other ways to count this activity, with starting values for each. The template's own unit is the default. */
+  alternatives?: Partial<Record<GoalMeasure, { target: number; quickAmount?: number }>>;
 }
 
+/** How a goal is counted: a number of times, or time spent in minutes or in hours. */
+export type GoalMeasure = 'times' | 'minutes' | 'hours' | 'other';
+
 export const GOAL_TEMPLATES: readonly GoalTemplate[] = [
-  { key: 'walk', label: 'Daily walk', metric: 'walk_minutes', unit: 'minutes', defaultTarget: 60, defaultQuickAmount: 30, period: 'daily' },
+  {
+    key: 'walk', label: 'Daily walk', metric: 'walk_minutes', unit: 'minutes', defaultTarget: 60, defaultQuickAmount: 30, period: 'daily',
+    alternatives: { hours: { target: 1, quickAmount: 0.5 }, times: { target: 2, quickAmount: 1 } },
+  },
   { key: 'steps', label: 'Daily steps', metric: 'steps', unit: 'steps', defaultTarget: 8000, period: 'daily' },
-  { key: 'play', label: 'Active play', metric: 'play_minutes', unit: 'minutes', defaultTarget: 30, defaultQuickAmount: 15, period: 'daily' },
-  { key: 'sleep', label: 'Sleep', metric: 'sleep_hours', unit: 'hours', defaultTarget: 12, period: 'daily' },
+  {
+    key: 'play', label: 'Active play', metric: 'play_minutes', unit: 'minutes', defaultTarget: 30, defaultQuickAmount: 15, period: 'daily',
+    alternatives: { hours: { target: 0.5, quickAmount: 0.25 }, times: { target: 2, quickAmount: 1 } },
+  },
+  {
+    key: 'sleep', label: 'Sleep', metric: 'sleep_hours', unit: 'hours', defaultTarget: 12, period: 'daily',
+    alternatives: { minutes: { target: 720 } },
+  },
   { key: 'meals', label: 'Meals', metric: 'meals', unit: 'meals', defaultTarget: 2, defaultQuickAmount: 1, period: 'daily' },
   { key: 'medication', label: 'Medication doses', metric: 'medication_doses', unit: 'doses', defaultTarget: 1, defaultQuickAmount: 1, period: 'daily' },
 ] as const;
@@ -95,14 +109,38 @@ export function customMetricFor(label: string): string {
   return `custom_${slug || 'goal'}`.slice(0, MAX_METRIC_LENGTH).replace(/_+$/, '');
 }
 
-/** The form's starting values for a template, or for a blank custom goal when template is null. */
-export function formInputFromTemplate(template: GoalTemplate | null): GoalFormInput {
+/** The measures a template can be counted in, in the order times, minutes, hours. Empty when its unit is fixed. */
+export function templateMeasures(template: GoalTemplate): GoalMeasure[] {
+  if (!template.alternatives) return [];
+  const own = measureOfUnit(template.unit);
+  return MEASURE_ORDER.filter((m) => m === own || template.alternatives?.[m] !== undefined);
+}
+
+/** A template's starting target and usual amount when counted the given way, or null if it cannot be. */
+export function templateDefaults(template: GoalTemplate, measure: GoalMeasure): { target: number; quickAmount?: number } | null {
+  if (measure === measureOfUnit(template.unit)) {
+    return template.defaultQuickAmount !== undefined
+      ? { target: template.defaultTarget, quickAmount: template.defaultQuickAmount }
+      : { target: template.defaultTarget };
+  }
+  return template.alternatives?.[measure] ?? null;
+}
+
+/**
+ * The form's starting values for a template, or for a blank custom goal when template is null.
+ * `measure` picks another way to count the template (hours instead of minutes); it falls back to the template's own.
+ */
+export function formInputFromTemplate(template: GoalTemplate | null, measure?: GoalMeasure): GoalFormInput {
+  const chosen = template && measure ? templateDefaults(template, measure) : null;
+  const usedMeasure = template && chosen && measure ? measure : template ? measureOfUnit(template.unit) : 'other';
+  const defaults = template ? (chosen ?? templateDefaults(template, usedMeasure)) : null;
+  const unit = template ? (usedMeasure === 'other' ? template.unit : unitForMeasure(usedMeasure)) : '';
   return {
     label: template?.label ?? '',
-    metric: template?.metric ?? '',
-    unit: template?.unit ?? '',
-    target: template ? String(template.defaultTarget) : '',
-    quickAmount: template?.defaultQuickAmount !== undefined ? String(template.defaultQuickAmount) : '',
+    metric: template ? retargetMetric(template.metric, usedMeasure) : '',
+    unit,
+    target: defaults ? formatAmount(defaults.target, unit) : '',
+    quickAmount: defaults?.quickAmount !== undefined ? formatAmount(defaults.quickAmount, unit) : '',
     period: template?.period ?? 'daily',
     source: 'self',
     prescribedBy: '',
@@ -116,8 +154,8 @@ export function formInputFromGoal(goal: DogGoal): GoalFormInput {
     label: goal.label,
     metric: goal.metric,
     unit: goal.unit ?? '',
-    target: String(goal.targetValue),
-    quickAmount: goal.quickAmount === null ? '' : String(goal.quickAmount),
+    target: formatAmount(goal.targetValue, goal.unit),
+    quickAmount: goal.quickAmount === null ? '' : formatAmount(goal.quickAmount, goal.unit),
     period: goal.period,
     source: goal.source,
     prescribedBy: goal.prescribedBy ?? '',
@@ -168,20 +206,26 @@ export function validateGoal(input: GoalFormInput): GoalFormErrors {
 
   if (unit.length > MAX_GOAL_UNIT_LENGTH) errors.unit = `Use ${MAX_GOAL_UNIT_LENGTH} characters or fewer.`;
 
-  const target = parseTarget(input.target);
+  const target = parseAmount(input.target, input.unit);
   if (input.target.trim().length === 0) errors.target = 'Enter a target.';
   else if (target === null) {
-    errors.target = hasTooManyDecimals(input.target)
-      ? `Use at most ${MAX_TARGET_DECIMALS} decimal places.`
-      : 'Enter a number, for example 60.';
+    errors.target = isHours(input.unit)
+      ? 'Enter hours and minutes, like 1:30.'
+      : hasTooManyDecimals(input.target)
+        ? `Use at most ${MAX_TARGET_DECIMALS} decimal places.`
+        : 'Enter a number, for example 60.';
   }
   else if (target <= 0) errors.target = 'The target must be more than zero.';
   else if (target > MAX_GOAL_TARGET) errors.target = 'That number is too large.';
 
   if (input.quickAmount.trim().length > 0) {
-    const quick = parseTarget(input.quickAmount);
-    if (quick === null) errors.quickAmount = 'Enter a number, for example 30, or leave it empty.';
-    else if (quick <= 0) errors.quickAmount = 'The usual amount must be more than zero.';
+    const quick = parseAmount(input.quickAmount, input.unit);
+    if (quick === null) {
+      errors.quickAmount = isHours(input.unit)
+        ? 'Enter hours and minutes, like 0:30, or leave it empty.'
+        : 'Enter a number, for example 30, or leave it empty.';
+    }
+    else if (quick <= 0) errors.quickAmount = 'The expectation must be more than zero.';
     else if (quick > MAX_GOAL_TARGET) errors.quickAmount = 'That number is too large.';
   }
 
@@ -201,8 +245,8 @@ export function parseGoalInput(input: GoalFormInput): GoalValues {
     label,
     metric: input.metric.trim() || customMetricFor(label),
     unit: unit.length > 0 ? unit : null,
-    targetValue: parseTarget(input.target) ?? 0,
-    quickAmount: input.quickAmount.trim().length > 0 ? parseTarget(input.quickAmount) : null,
+    targetValue: parseAmount(input.target, input.unit) ?? 0,
+    quickAmount: input.quickAmount.trim().length > 0 ? parseAmount(input.quickAmount, input.unit) : null,
     period: input.period,
     source: input.source,
     // The database only allows a prescriber on vet-set goals.
@@ -225,8 +269,8 @@ export function singular(unit: string): string {
 
 /** Plain-language target, such as "60 minutes per day" or "1 dose per day". */
 export function formatGoalTarget(goal: Pick<DogGoal, 'targetValue' | 'unit' | 'period'>): string {
-  const amount = formatNumber(goal.targetValue);
-  const unit = goal.unit ? ` ${goal.targetValue === 1 ? singular(goal.unit) : goal.unit}` : '';
+  const amount = formatAmount(goal.targetValue, goal.unit);
+  const unit = goal.unit ? ` ${goal.targetValue === 1 && !isHours(goal.unit) ? singular(goal.unit) : goal.unit}` : '';
   return `${amount}${unit} per ${goal.period === 'daily' ? 'day' : 'week'}`;
 }
 
@@ -241,7 +285,7 @@ const SHORT_UNITS: Record<string, string> = { minutes: 'min', minute: 'min', hou
 /** The one-tap button's label, such as "+30 min" or "+1 meal". Null when the goal has no usual amount. */
 export function formatQuickLabel(goal: Pick<DogGoal, 'quickAmount' | 'unit'>): string | null {
   if (goal.quickAmount === null) return null;
-  const amount = formatNumber(goal.quickAmount);
+  const amount = formatAmount(goal.quickAmount, goal.unit);
   if (!goal.unit) return `+${amount}`;
   const unit = SHORT_UNITS[goal.unit.toLowerCase()] ?? (goal.quickAmount === 1 ? singular(goal.unit) : goal.unit);
   return `+${amount} ${unit}`;
@@ -262,13 +306,87 @@ export function adjustSteps(unit: string | null): number[] {
     case 'steps':
     case 'step':
       return [500, 1000];
+    case 'times':
+    case 'time':
+      return [1];
     default:
       return [1];
   }
 }
 
-/** A value moved by `delta`, kept to two decimals and never below zero or above the largest allowed number. */
+/**
+ * A value moved by `delta`, kept to four decimals (so quarter-hours and minutes held as hours stay exact)
+ * and never below zero or above the largest allowed number.
+ */
 export function adjustValue(value: number, delta: number): number {
-  const next = Math.round((value + delta) * 100) / 100;
+  const next = Math.round((value + delta) * 10_000) / 10_000;
   return Math.min(MAX_GOAL_TARGET, Math.max(0, next));
+}
+
+const MEASURE_ORDER: readonly GoalMeasure[] = ['times', 'minutes', 'hours'];
+
+/** How a unit is counted: "minutes" and "hours" are time; "times" is a count; anything else is "other". */
+export function measureOfUnit(unit: string | null | undefined): GoalMeasure {
+  switch ((unit ?? '').trim().toLowerCase()) {
+    case 'minutes':
+    case 'minute':
+      return 'minutes';
+    case 'hours':
+    case 'hour':
+      return 'hours';
+    case 'times':
+    case 'time':
+      return 'times';
+    default:
+      return 'other';
+  }
+}
+
+/** The unit text a measure is stored as. "other" has no fixed unit, so it is empty for the owner to fill in. */
+export function unitForMeasure(measure: GoalMeasure): string {
+  return measure === 'other' ? '' : measure;
+}
+
+/** True for the two time measures, which can be converted into each other without losing meaning. */
+export function isTimeMeasure(measure: GoalMeasure): measure is 'minutes' | 'hours' {
+  return measure === 'minutes' || measure === 'hours';
+}
+
+function isHours(unit: string | null | undefined): boolean {
+  return measureOfUnit(unit) === 'hours';
+}
+
+/**
+ * Moves a metric key to another measure: "walk_minutes" becomes "walk_hours". Keys that do not end in
+ * a measure, such as "steps" or "custom_swim", are left alone.
+ */
+export function retargetMetric(metric: string, measure: GoalMeasure): string {
+  if (measure === 'other') return metric;
+  return metric.replace(/_(minutes|hours|times)$/, `_${measure}`);
+}
+
+/** Converts a time between minutes and hours. Hours keep four decimals, so whole minutes survive a round trip. */
+export function convertTimeValue(value: number, from: 'minutes' | 'hours', to: 'minutes' | 'hours'): number {
+  if (from === to) return value;
+  return to === 'hours' ? Math.round((value / 60) * 10_000) / 10_000 : Math.round(value * 60 * 100) / 100;
+}
+
+const HOURS_AND_MINUTES = /^(\d{1,4}):([0-5]\d)$/;
+
+/**
+ * Reads an amount typed for a unit. For hours it accepts hours and minutes ("1:30", "0:45") as well as a
+ * plain number of hours ("1.5"); for anything else it reads a plain number ("30", "1,5"). Null if unreadable.
+ */
+export function parseAmount(text: string, unit: string | null | undefined): number | null {
+  if (!isHours(unit)) return parseTarget(text);
+  const match = HOURS_AND_MINUTES.exec(text.trim());
+  if (match) return Math.round((Number(match[1]) + Number(match[2]) / 60) * 10_000) / 10_000;
+  return parseTarget(text);
+}
+
+/** An amount as people read it for a unit: hours as "1:30" (to the nearest minute), anything else as a number. */
+export function formatAmount(value: number, unit: string | null | undefined): string {
+  if (!isHours(unit)) return formatNumber(value);
+  const minutes = Math.round(value * 60);
+  return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
 }

@@ -1,4 +1,4 @@
-import { describeGoalSource, formatAge, formatGoalTarget, formatNumber, formatQuickLabel, summarizeGoal, wouldCompleteGoal, type DogGoal } from '@watchdog/shared';
+import { describeGoalSource, formatAge, formatAmount, formatGoalTarget, formatQuickLabel, summarizeGoal, wouldCompleteGoal, type DogGoal } from '@watchdog/shared';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -212,7 +212,7 @@ export default function DogScreen() {
               return last ? (
                 <View style={styles.undoRow}>
                   <Text style={{ color: theme.info, fontSize: 14, flexShrink: 1 }}>
-                    Logged {formatNumber(last.value)}
+                    Logged {formatAmount(last.value, goal.unit)}
                     {goal.unit ? ` ${goal.unit}` : ''}
                   </Text>
                   <Text

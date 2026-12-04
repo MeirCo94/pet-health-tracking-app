@@ -1,6 +1,7 @@
 import {
   entriesInPeriod,
-  formatNumber,
+  formatAmount,
+  measureOfUnit,
   nowFormValues,
   parseEntryInput,
   summarizeGoal,
@@ -89,18 +90,19 @@ export default function LogScreen() {
   const progress = summarizeGoal(goal, weekEntries.entries, now);
   const logged = entriesInPeriod(goal, weekEntries.entries, now);
   const unit = goal.unit ?? '';
+  const hours = measureOfUnit(goal.unit) === 'hours';
 
   async function submit() {
     if (!goal || pending) return;
     const input = { value, date, time, note };
-    const found = validateEntry(input);
+    const found = validateEntry(input, new Date(), goal.unit);
     setErrors(found);
     setSubmitError(null);
     if (found.value || found.date || found.time || found.note) return;
 
     setSaving(true);
     try {
-      await createEntry(goal, parseEntryInput(input));
+      await createEntry(goal, parseEntryInput(input, goal.unit));
     } catch (e) {
       setSubmitError(e instanceof Error ? e.message : 'Could not save. Try again.');
       setSaving(false);
@@ -133,12 +135,12 @@ export default function LogScreen() {
 
       <View style={styles.block}>
         <TextField
-          label={unit ? `How many ${unit}?` : 'Amount'}
+          label={hours ? 'How many hours? (like 1:30)' : unit ? `How many ${unit}?` : 'Amount'}
           value={value}
           onChangeText={setValue}
-          keyboardType="decimal-pad"
+          keyboardType={hours ? 'numbers-and-punctuation' : 'decimal-pad'}
           autoComplete="off"
-          placeholder="30"
+          placeholder={hours ? '0:30' : '30'}
           error={errors.value}
           editable={!pending}
           autoFocus
@@ -183,7 +185,7 @@ export default function LogScreen() {
             <View key={entry.id} style={styles.entryRow}>
               <View style={styles.entryText}>
                 <Text style={{ color: theme.text, fontSize: 15 }}>
-                  {formatNumber(entry.value)}
+                  {formatAmount(entry.value, goal.unit)}
                   {unit ? ` ${unit}` : ''}
                 </Text>
                 <Text style={{ color: theme.muted, fontSize: 13 }}>

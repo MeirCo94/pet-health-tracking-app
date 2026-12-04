@@ -12,6 +12,7 @@ Project reference: `mzawvhigdxwcqpadjeml`. The app reads its URL and publishable
 | `20261126160000_delete_my_account.sql` | `delete_my_account()`: a signed-in user deletes their own account, which cascades to their dogs, goals and entries. Takes no argument, refuses anonymous callers. Needed for Settings > Delete account. |
 | `20261203160000_goal_quick_amount.sql` | Optional `quick_amount` on goals: the usual amount behind the one-tap log button. |
 | `20261203180000_dog_photos.sql` | Private `dog-photos` storage bucket (5 MB, images only) with policies that limit each user to their own folder, plus a check that a dog's `photo_path` stays in its owner's folder. The app deletes photo files through the Storage API before deleting a dog or account. |
+| `20261203200000_convert_goal_time_unit.sql` | `convert_goal_time_unit(goal, 'minutes' or 'hours')`: switches a time goal between minutes and hours, converting its target, usual amount and every logged entry in one transaction. Runs as the caller, so it only touches their own data. |
 
 ## Applying a migration
 
