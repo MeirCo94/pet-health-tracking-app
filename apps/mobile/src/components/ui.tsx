@@ -1,5 +1,5 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { adjustValue, displayUnit, formatAmount, isTimeUnit, parseAmount, parseDate, toLocalDateString } from '@watchdog/shared';
+import { adjustValue, displayUnit, formatAmount, isTimeUnit, maskTimeInput, parseAmount, parseDate, toLocalDateString } from '@watchdog/shared';
 import { createElement, type ReactNode } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { useTheme } from '../lib/theme';
@@ -310,7 +310,9 @@ export function AmountStepper({
         <TextInput
           accessibilityLabel={label}
           value={value}
-          onChangeText={onChange}
+          onChangeText={(text) => onChange(isTimeUnit(unit) ? maskTimeInput(text) : text)}
+          placeholder={isTimeUnit(unit) ? '00:00' : undefined}
+          placeholderTextColor={theme.muted}
           keyboardType={isTimeUnit(unit) ? 'numbers-and-punctuation' : 'decimal-pad'}
           autoComplete="off"
           editable={!disabled}

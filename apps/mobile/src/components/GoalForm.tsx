@@ -3,6 +3,7 @@ import {
   formInputFromGoal,
   formInputFromTemplate,
   GOAL_TEMPLATES,
+  maskTimeInput,
   measureOfUnit,
   parseGoalInput,
   retargetMetric,
@@ -176,11 +177,11 @@ export function GoalForm({
       <TextField
         label="Target (at least)"
         value={form.target}
-        onChangeText={(v) => set('target', v)}
+        onChangeText={(v) => set('target', clock ? maskTimeInput(v) : v)}
         keyboardType={clock ? 'numbers-and-punctuation' : 'decimal-pad'}
         autoComplete="off"
-        placeholder={clock ? '1:00' : measure === 'times' ? '2' : '60'}
-        hint={clock ? 'Hours and minutes, like 1:30.' : undefined}
+        placeholder={clock ? '00:00' : measure === 'times' ? '2' : '60'}
+        hint={clock ? 'Digits fill in from the minutes: 130 becomes 01:30. A decimal like 1.5 also works.' : undefined}
         error={errors.target}
         editable={!busy}
       />
@@ -188,12 +189,12 @@ export function GoalForm({
       <TextField
         label="Expectation (optional)"
         value={form.quickAmount}
-        onChangeText={(v) => set('quickAmount', v)}
+        onChangeText={(v) => set('quickAmount', clock ? maskTimeInput(v) : v)}
         keyboardType={clock ? 'numbers-and-punctuation' : 'decimal-pad'}
         autoComplete="off"
-        placeholder={clock ? '0:30' : measure === 'times' ? '1' : '30'}
+        placeholder={clock ? '00:00' : measure === 'times' ? '1' : '30'}
         error={errors.quickAmount}
-        hint={`What the quick button logs each tap, such as ${clock ? '0:30 for one walk' : '1 for one dose'}. Leave empty for no button.`}
+        hint={`What the quick button logs each tap, such as ${clock ? '00:30 for one walk' : '1 for one dose'}. Leave empty for no button.`}
         editable={!busy}
       />
 

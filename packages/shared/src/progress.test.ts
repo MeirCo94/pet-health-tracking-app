@@ -106,7 +106,7 @@ describe('summarizeGoal', () => {
     expect(p.remaining).toBe(15);
     expect(p.percent).toBe(75);
     expect(p.met).toBe(false);
-    expect(p.text).toBe('0:45 of 1:00 hours today');
+    expect(p.text).toBe('00:45 of 01:00 hours today');
   });
 
   it('is met at exactly the target and caps the bar at 100', () => {
@@ -114,7 +114,7 @@ describe('summarizeGoal', () => {
     const over = summarizeGoal(walk, [entry('g1', 90, at(2026, 10, 25))], now);
     expect(over.percent).toBe(100);
     expect(over.remaining).toBe(0);
-    expect(over.text).toBe('1:30 of 1:00 hours today');
+    expect(over.text).toBe('01:30 of 01:00 hours today');
   });
 
   it('counts a whole week and names it', () => {
@@ -234,24 +234,24 @@ describe('amounts in hours', () => {
   const sleep = { id: 'g4', targetValue: 12, unit: 'hours', period: 'daily' as const };
   const day = (hours: number) => ({ goalId: 'g4', value: hours, loggedAt: at(2026, 10, 25, 8) });
 
-  it('writes progress as h:mm', () => {
-    expect(summarizeGoal(sleep, [day(6.5)], now).text).toBe('6:30 of 12:00 hours today');
-    expect(summarizeGoal(sleep, [day(0.4167), day(0.5)], now).text).toBe('0:55 of 12:00 hours today');
+  it('writes progress as hh:mm', () => {
+    expect(summarizeGoal(sleep, [day(6.5)], now).text).toBe('06:30 of 12:00 hours today');
+    expect(summarizeGoal(sleep, [day(0.4167), day(0.5)], now).text).toBe('00:55 of 12:00 hours today');
   });
 
-  it('validates and reads an entry in h:mm', () => {
-    const input = { value: '1:30', date: '2026-11-25', time: '08:00', note: '' };
+  it('validates and reads an entry in hh:mm', () => {
+    const input = { value: '01:30', date: '2026-11-25', time: '08:00', note: '' };
     expect(validateEntry(input, now, 'hours')).toEqual({});
     expect(parseEntryInput(input, 'hours').value).toBe(1.5);
-    expect(validateEntry({ ...input, value: '1:75' }, now, 'hours').value).toMatch(/hours and minutes/);
-    expect(validateEntry({ ...input, value: '0:00' }, now, 'hours').value).toMatch(/more than zero/);
+    expect(validateEntry({ ...input, value: '01:75' }, now, 'hours').value).toMatch(/hours and minutes/);
+    expect(validateEntry({ ...input, value: '00:00' }, now, 'hours').value).toMatch(/more than zero/);
   });
 
-  it('reads h:mm for minutes too', () => {
-    const input = { value: '0:45', date: '2026-11-25', time: '08:00', note: '' };
+  it('reads hh:mm for minutes too', () => {
+    const input = { value: '00:45', date: '2026-11-25', time: '08:00', note: '' };
     expect(parseEntryInput(input, 'minutes').value).toBe(45);
-    expect(parseEntryInput({ ...input, value: '1:30' }, 'minutes').value).toBe(90);
-    expect(validateEntry({ ...input, value: '1:75' }, now, 'minutes').value).toMatch(/hours and minutes/);
+    expect(parseEntryInput({ ...input, value: '01:30' }, 'minutes').value).toBe(90);
+    expect(validateEntry({ ...input, value: '01:75' }, now, 'minutes').value).toMatch(/hours and minutes/);
   });
 });
 

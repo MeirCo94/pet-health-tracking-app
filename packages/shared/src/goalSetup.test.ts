@@ -11,6 +11,7 @@ import {
   formatAmount,
   measureOfUnit,
   parseAmount,
+  maskTimeInput,
   retargetMetric,
   templateDefaults,
   templateMeasures,
@@ -43,8 +44,8 @@ describe('formInputFromTemplate', () => {
       label: 'Daily walk',
       metric: 'walk_minutes',
       unit: 'minutes',
-      target: '1:00',
-      quickAmount: '0:30',
+      target: '01:00',
+      quickAmount: '00:30',
       period: 'daily',
       source: 'self',
       prescribedBy: '',
@@ -185,8 +186,8 @@ describe('formatNumber', () => {
 
 describe('formatGoalTarget', () => {
   it('reads naturally for daily and weekly goals', () => {
-    expect(formatGoalTarget({ targetValue: 60, unit: 'minutes', period: 'daily' })).toBe('1:00 hours per day');
-    expect(formatGoalTarget({ targetValue: 7.5, unit: 'hours', period: 'daily' })).toBe('7:30 hours per day');
+    expect(formatGoalTarget({ targetValue: 60, unit: 'minutes', period: 'daily' })).toBe('01:00 hours per day');
+    expect(formatGoalTarget({ targetValue: 7.5, unit: 'hours', period: 'daily' })).toBe('07:30 hours per day');
     expect(formatGoalTarget({ targetValue: 5, unit: 'walks', period: 'weekly' })).toBe('5 walks per week');
     expect(formatGoalTarget({ targetValue: 8000, unit: 'steps', period: 'daily' })).toBe('8,000 steps per day');
   });
@@ -268,16 +269,16 @@ describe('usual amount', () => {
   });
 
   it('starts from the template and round-trips a saved goal', () => {
-    expect(formInputFromTemplate(walk).quickAmount).toBe('0:30');
+    expect(formInputFromTemplate(walk).quickAmount).toBe('00:30');
     expect(formInputFromTemplate(GOAL_TEMPLATES.find((t) => t.key === 'steps')!).quickAmount).toBe('');
     expect(formInputFromTemplate(null).quickAmount).toBe('');
   });
 });
 
 describe('formatQuickLabel', () => {
-  it('shows time as h:mm, whether it is saved in minutes or hours', () => {
-    expect(formatQuickLabel({ quickAmount: 30, unit: 'minutes' })).toBe('+0:30');
-    expect(formatQuickLabel({ quickAmount: 0.5, unit: 'hours' })).toBe('+0:30');
+  it('shows time as hh:mm, whether it is saved in minutes or hours', () => {
+    expect(formatQuickLabel({ quickAmount: 30, unit: 'minutes' })).toBe('+00:30');
+    expect(formatQuickLabel({ quickAmount: 0.5, unit: 'hours' })).toBe('+00:30');
   });
 
   it('uses the singular for one and the plain unit otherwise', () => {
@@ -331,43 +332,43 @@ describe('measureOfUnit', () => {
 });
 
 describe('hours and minutes', () => {
-  it('reads h:mm and plain hours for an hours goal', () => {
-    expect(parseAmount('1:30', 'hours')).toBe(1.5);
-    expect(parseAmount('0:45', 'hours')).toBe(0.75);
+  it('reads hh:mm and plain hours for an hours goal', () => {
+    expect(parseAmount('01:30', 'hours')).toBe(1.5);
+    expect(parseAmount('00:45', 'hours')).toBe(0.75);
     expect(parseAmount('12:00', 'hours')).toBe(12);
-    expect(parseAmount('0:25', 'hours')).toBeCloseTo(0.4167, 4);
+    expect(parseAmount('00:25', 'hours')).toBeCloseTo(0.4167, 4);
     expect(parseAmount('1.5', 'hours')).toBe(1.5);
     expect(parseAmount('2', 'hours')).toBe(2);
   });
 
   it('rejects minutes of 60 or more and a missing two-digit minute', () => {
-    expect(parseAmount('1:60', 'hours')).toBeNull();
+    expect(parseAmount('01:60', 'hours')).toBeNull();
     expect(parseAmount('1:5', 'hours')).toBeNull();
     expect(parseAmount(':30', 'hours')).toBeNull();
     expect(parseAmount('abc', 'hours')).toBeNull();
   });
 
-  it('reads time as h:mm for minutes too, and returns it in the goal unit', () => {
-    expect(parseAmount('0:45', 'minutes')).toBe(45);
-    expect(parseAmount('1:30', 'minutes')).toBe(90);
+  it('reads time as hh:mm for minutes too, and returns it in the goal unit', () => {
+    expect(parseAmount('00:45', 'minutes')).toBe(45);
+    expect(parseAmount('01:30', 'minutes')).toBe(90);
     expect(parseAmount('1.5', 'minutes')).toBe(90);
-    expect(parseAmount('1:60', 'minutes')).toBeNull();
+    expect(parseAmount('01:60', 'minutes')).toBeNull();
   });
 
   it('reads only plain numbers for other units', () => {
     expect(parseAmount('45', 'steps')).toBe(45);
-    expect(parseAmount('1:30', 'times')).toBeNull();
+    expect(parseAmount('01:30', 'times')).toBeNull();
     expect(parseAmount('1,5', 'times')).toBe(1.5);
   });
 
-  it('shows hours as h:mm to the nearest minute and everything else as a number', () => {
-    expect(formatAmount(1.5, 'hours')).toBe('1:30');
+  it('shows hours as hh:mm to the nearest minute and everything else as a number', () => {
+    expect(formatAmount(1.5, 'hours')).toBe('01:30');
     expect(formatAmount(12, 'hours')).toBe('12:00');
-    expect(formatAmount(0.4167, 'hours')).toBe('0:25');
-    expect(formatAmount(0.9167, 'hours')).toBe('0:55');
-    expect(formatAmount(59.99 / 60, 'hours')).toBe('1:00');
-    expect(formatAmount(45, 'minutes')).toBe('0:45');
-    expect(formatAmount(90, 'minutes')).toBe('1:30');
+    expect(formatAmount(0.4167, 'hours')).toBe('00:25');
+    expect(formatAmount(0.9167, 'hours')).toBe('00:55');
+    expect(formatAmount(59.99 / 60, 'hours')).toBe('01:00');
+    expect(formatAmount(45, 'minutes')).toBe('00:45');
+    expect(formatAmount(90, 'minutes')).toBe('01:30');
     expect(formatAmount(8000, 'steps')).toBe('8,000');
   });
 
@@ -379,18 +380,18 @@ describe('hours and minutes', () => {
     }
   });
 
-  it('validates an hours goal in h:mm', () => {
+  it('validates an hours goal in hh:mm', () => {
     const sleep = formInputFromTemplate(GOAL_TEMPLATES.find((t) => t.key === 'sleep')!);
     expect(sleep.target).toBe('12:00');
     expect(validateGoal(sleep)).toEqual({});
-    expect(validateGoal({ ...sleep, target: '1:99' }).target).toMatch(/hours and minutes/);
+    expect(validateGoal({ ...sleep, target: '01:99' }).target).toMatch(/hours and minutes/);
     expect(validateGoal({ ...sleep, quickAmount: 'x' }).quickAmount).toMatch(/hours and minutes/);
-    expect(parseGoalInput({ ...sleep, target: '7:30', quickAmount: '0:30' })).toMatchObject({ targetValue: 7.5, quickAmount: 0.5 });
+    expect(parseGoalInput({ ...sleep, target: '07:30', quickAmount: '00:30' })).toMatchObject({ targetValue: 7.5, quickAmount: 0.5 });
   });
 
   it('formats an hours goal for reading', () => {
-    expect(formatGoalTarget({ targetValue: 1.5, unit: 'hours', period: 'daily' })).toBe('1:30 hours per day');
-    expect(formatGoalTarget({ targetValue: 1, unit: 'hours', period: 'daily' })).toBe('1:00 hours per day');
+    expect(formatGoalTarget({ targetValue: 1.5, unit: 'hours', period: 'daily' })).toBe('01:30 hours per day');
+    expect(formatGoalTarget({ targetValue: 1, unit: 'hours', period: 'daily' })).toBe('01:00 hours per day');
     expect(formatGoalTarget({ targetValue: 1, unit: 'times', period: 'daily' })).toBe('1 time per day');
     expect(formatGoalTarget({ targetValue: 2, unit: 'times', period: 'weekly' })).toBe('2 times per week');
   });
@@ -433,7 +434,7 @@ describe('sample defaults per measure', () => {
   });
 
   it('builds the form for a chosen measure, with the metric and unit following', () => {
-    expect(formInputFromTemplate(walkT, 'time')).toMatchObject({ unit: 'minutes', metric: 'walk_minutes', target: '1:00', quickAmount: '0:30' });
+    expect(formInputFromTemplate(walkT, 'time')).toMatchObject({ unit: 'minutes', metric: 'walk_minutes', target: '01:00', quickAmount: '00:30' });
     expect(formInputFromTemplate(walkT, 'times')).toMatchObject({ unit: 'times', metric: 'walk_times', target: '2', quickAmount: '1' });
     expect(formInputFromTemplate(sleepT, 'time')).toMatchObject({ unit: 'hours', metric: 'sleep_hours', target: '12:00', quickAmount: '' });
   });
@@ -452,9 +453,43 @@ describe('sample defaults per measure', () => {
     }
   });
 
-  it('shows a saved hours goal as h:mm and reads it back', () => {
+  it('shows a saved hours goal as hh:mm and reads it back', () => {
     const saved = { ...formInputFromTemplate(sleepT) };
     expect(saved.target).toBe('12:00');
     expect(parseGoalInput(saved).targetValue).toBe(12);
+  });
+});
+
+describe('maskTimeInput', () => {
+  it('fills digits in from the minutes', () => {
+    expect(maskTimeInput('1')).toBe('00:01');
+    expect(maskTimeInput('00:01' + '3')).toBe('00:13');
+    expect(maskTimeInput('00:13' + '0')).toBe('01:30');
+    expect(maskTimeInput('01:30' + '0')).toBe('13:00');
+  });
+
+  it('shifts back when a digit is deleted and clears when nothing is left', () => {
+    expect(maskTimeInput('01:3')).toBe('00:13');
+    expect(maskTimeInput('00:0')).toBe('');
+    expect(maskTimeInput('')).toBe('');
+    expect(maskTimeInput('abc')).toBe('');
+  });
+
+  it('stops at four digits', () => {
+    expect(maskTimeInput('12:34' + '5')).toBe('12:34');
+  });
+
+  it('lets a decimal point switch to a plain number of hours', () => {
+    expect(maskTimeInput('00:01.')).toBe('1.');
+    expect(maskTimeInput('1.5')).toBe('1.5');
+    expect(maskTimeInput('.')).toBe('0.');
+    expect(maskTimeInput('00:01,')).toBe('1,');
+    expect(parseAmount(maskTimeInput('1.5'), 'minutes')).toBe(90);
+    expect(formatAmount(parseAmount('1.5', 'minutes')!, 'minutes')).toBe('01:30');
+  });
+
+  it('gives text that reads back as the same time', () => {
+    expect(parseAmount(maskTimeInput('0130'), 'minutes')).toBe(90);
+    expect(parseAmount(maskTimeInput('0130'), 'hours')).toBe(1.5);
   });
 });

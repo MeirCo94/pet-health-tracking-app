@@ -211,7 +211,7 @@ export function validateGoal(input: GoalFormInput): GoalFormErrors {
   if (input.target.trim().length === 0) errors.target = 'Enter a target.';
   else if (target === null) {
     errors.target = isTimeUnit(input.unit)
-      ? 'Enter hours and minutes, like 1:30.'
+      ? 'Enter hours and minutes, like 01:30.'
       : hasTooManyDecimals(input.target)
         ? `Use at most ${MAX_TARGET_DECIMALS} decimal places.`
         : 'Enter a number, for example 60.';
@@ -223,7 +223,7 @@ export function validateGoal(input: GoalFormInput): GoalFormErrors {
     const quick = parseAmount(input.quickAmount, input.unit);
     if (quick === null) {
       errors.quickAmount = isTimeUnit(input.unit)
-        ? 'Enter hours and minutes, like 0:30, or leave it empty.'
+        ? 'Enter hours and minutes, like 00:30, or leave it empty.'
         : 'Enter a number, for example 30, or leave it empty.';
     }
     else if (quick <= 0) errors.quickAmount = 'The expectation must be more than zero.';
@@ -377,7 +377,7 @@ const HOURS_AND_MINUTES = /^(\d{1,4}):([0-5]\d)$/;
 
 /**
  * Reads an amount typed for a unit. Time (minutes or hours) is read as hours and minutes ("1:30", "0:45")
- * or a plain number of hours ("1.5"), and returned in the goal's own unit; anything else reads a plain
+ * or a decimal number of hours ("1.5"), and returned in the goal's own unit; anything else reads a plain
  * number ("30", "1,5"). Null if unreadable.
  */
 export function parseAmount(text: string, unit: string | null | undefined): number | null {
@@ -388,9 +388,28 @@ export function parseAmount(text: string, unit: string | null | undefined): numb
   return isHours(unit) ? Math.round(hours * 10_000) / 10_000 : Math.round(hours * 60 * 100) / 100;
 }
 
-/** An amount as people read it for a unit: time as "1:30" (to the nearest minute), anything else as a number. */
+/** An amount as people read it for a unit: time as "01:30" (to the nearest minute), anything else as a number. */
 export function formatAmount(value: number, unit: string | null | undefined): string {
   if (!isTimeUnit(unit)) return formatNumber(value);
   const minutes = Math.round(isHours(unit) ? value * 60 : value);
-  return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
+  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+}
+
+/**
+ * Shapes what is typed into a time field. Digits fill in from the minutes, like a calculator: typing 1, 3, 0
+ * shows 00:01, 00:13, 01:30. Typing a decimal point or comma switches to a plain number of hours, so 1.5
+ * stays 1.5 (read as 01:30). Returns an empty string when there are no digits.
+ */
+export function maskTimeInput(text: string): string {
+  const separator = /[.,]/.exec(text);
+  if (separator) {
+    // Digits already shown in the mask become the whole hours; the mask's leading zeros are dropped.
+    const whole = text.slice(0, separator.index).replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+    const rest = text.slice(separator.index + 1).replace(/\D/g, '');
+    return `${whole || '0'}${separator[0]}${rest}`;
+  }
+  const digits = text.replace(/\D/g, '').replace(/^0+/, '').slice(0, 4);
+  if (digits.length === 0) return '';
+  const padded = digits.padStart(4, '0');
+  return `${padded.slice(0, 2)}:${padded.slice(2)}`;
 }
