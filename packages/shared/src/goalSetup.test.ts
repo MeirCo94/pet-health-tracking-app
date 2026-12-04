@@ -17,6 +17,7 @@ import {
   templateMeasures,
   unitForMeasure,
   formatQuickLabel,
+  quickIncrements,
   GOAL_TEMPLATES,
   parseGoalInput,
   parseTarget,
@@ -45,7 +46,6 @@ describe('formInputFromTemplate', () => {
       metric: 'walk_minutes',
       unit: 'minutes',
       target: '01:00',
-      quickAmount: '00:30',
       period: 'daily',
       source: 'self',
       prescribedBy: '',
@@ -145,7 +145,6 @@ describe('parseGoalInput', () => {
       metric: 'walk_minutes',
       unit: 'minutes',
       targetValue: 60,
-      quickAmount: 30,
       period: 'daily',
       source: 'self',
       prescribedBy: null,
@@ -219,7 +218,6 @@ describe('formInputFromGoal', () => {
     metric: 'medication_doses',
     unit: null,
     targetValue: 2.5,
-    quickAmount: null,
     period: 'weekly',
     source: 'vet',
     prescribedBy: 'Dr. Lee',
@@ -236,7 +234,6 @@ describe('formInputFromGoal', () => {
       metric: 'medication_doses',
       unit: '',
       target: '2.5',
-      quickAmount: '',
       period: 'weekly',
       source: 'vet',
       prescribedBy: 'Dr. Lee',
@@ -251,45 +248,38 @@ describe('formInputFromGoal', () => {
   });
 });
 
-describe('usual amount', () => {
-  it('is optional and empty means no quick button', () => {
-    expect(validateGoal({ ...valid, quickAmount: '' })).toEqual({});
-    expect(parseGoalInput({ ...valid, quickAmount: '  ' }).quickAmount).toBeNull();
+describe('quickIncrements', () => {
+  it('gives every known unit buttons, whatever the target', () => {
+    expect(quickIncrements({ unit: 'minutes', targetValue: 60 })).toEqual([15, 30]);
+    expect(quickIncrements({ unit: 'hours', targetValue: 12 })).toEqual([0.5, 1]);
+    expect(quickIncrements({ unit: 'steps', targetValue: 8000 })).toEqual([500, 1000]);
+    expect(quickIncrements({ unit: 'meals', targetValue: 2 })).toEqual([1]);
+    expect(quickIncrements({ unit: 'doses', targetValue: 1 })).toEqual([1]);
+    expect(quickIncrements({ unit: 'times', targetValue: 2 })).toEqual([1]);
   });
 
-  it('reads a number, including a decimal comma', () => {
-    expect(parseGoalInput({ ...valid, quickAmount: '25' }).quickAmount).toBe(25);
-    expect(parseGoalInput({ ...valid, quickAmount: '0,5' }).quickAmount).toBe(0.5);
-  });
-
-  it('rejects text, zero and huge numbers', () => {
-    expect(validateGoal({ ...valid, quickAmount: 'abc' }).quickAmount).toMatch(/number/);
-    expect(validateGoal({ ...valid, quickAmount: '0' }).quickAmount).toMatch(/more than zero/);
-    expect(validateGoal({ ...valid, quickAmount: '1000001' }).quickAmount).toMatch(/too large/);
-  });
-
-  it('starts from the template and round-trips a saved goal', () => {
-    expect(formInputFromTemplate(walk).quickAmount).toBe('00:30');
-    expect(formInputFromTemplate(GOAL_TEMPLATES.find((t) => t.key === 'steps')!).quickAmount).toBe('');
-    expect(formInputFromTemplate(null).quickAmount).toBe('');
+  it('sizes custom units by the target, and always returns something', () => {
+    expect(quickIncrements({ unit: 'grams', targetValue: 1500 })).toEqual([100, 500]);
+    expect(quickIncrements({ unit: 'ml', targetValue: 500 })).toEqual([10, 50]);
+    expect(quickIncrements({ unit: 'cups', targetValue: 3 })).toEqual([1]);
+    expect(quickIncrements({ unit: null, targetValue: 3 })).toEqual([1]);
   });
 });
 
 describe('formatQuickLabel', () => {
   it('shows time as hh:mm, whether it is saved in minutes or hours', () => {
-    expect(formatQuickLabel({ quickAmount: 30, unit: 'minutes' })).toBe('+00:30');
-    expect(formatQuickLabel({ quickAmount: 0.5, unit: 'hours' })).toBe('+00:30');
+    expect(formatQuickLabel(30, 'minutes')).toBe('+00:30');
+    expect(formatQuickLabel(0.5, 'hours')).toBe('+00:30');
   });
 
   it('uses the singular for one and the plain unit otherwise', () => {
-    expect(formatQuickLabel({ quickAmount: 1, unit: 'meals' })).toBe('+1 meal');
-    expect(formatQuickLabel({ quickAmount: 2, unit: 'meals' })).toBe('+2 meals');
-    expect(formatQuickLabel({ quickAmount: 1500, unit: 'steps' })).toBe('+1,500 steps');
+    expect(formatQuickLabel(1, 'meals')).toBe('+1 meal');
+    expect(formatQuickLabel(2, 'meals')).toBe('+2 meals');
+    expect(formatQuickLabel(1500, 'steps')).toBe('+1,500 steps');
   });
 
-  it('works without a unit and gives null without an amount', () => {
-    expect(formatQuickLabel({ quickAmount: 3, unit: null })).toBe('+3');
-    expect(formatQuickLabel({ quickAmount: null, unit: 'minutes' })).toBeNull();
+  it('works without a unit', () => {
+    expect(formatQuickLabel(3, null)).toBe('+3');
   });
 });
 
@@ -385,8 +375,7 @@ describe('hours and minutes', () => {
     expect(sleep.target).toBe('12:00');
     expect(validateGoal(sleep)).toEqual({});
     expect(validateGoal({ ...sleep, target: '01:99' }).target).toMatch(/hours and minutes/);
-    expect(validateGoal({ ...sleep, quickAmount: 'x' }).quickAmount).toMatch(/hours and minutes/);
-    expect(parseGoalInput({ ...sleep, target: '07:30', quickAmount: '00:30' })).toMatchObject({ targetValue: 7.5, quickAmount: 0.5 });
+    expect(parseGoalInput({ ...sleep, target: '07:30' })).toMatchObject({ targetValue: 7.5 });
   });
 
   it('formats an hours goal for reading', () => {
@@ -427,16 +416,16 @@ describe('sample defaults per measure', () => {
   });
 
   it('starts each measure with a sensible target and usual amount', () => {
-    expect(templateDefaults(walkT, 'time')).toEqual({ target: 60, quickAmount: 30 });
-    expect(templateDefaults(walkT, 'times')).toEqual({ target: 2, quickAmount: 1 });
+    expect(templateDefaults(walkT, 'time')).toEqual({ target: 60 });
+    expect(templateDefaults(walkT, 'times')).toEqual({ target: 2 });
     expect(templateDefaults(sleepT, 'time')).toEqual({ target: 12 });
     expect(templateDefaults(sleepT, 'times')).toBeNull();
   });
 
   it('builds the form for a chosen measure, with the metric and unit following', () => {
-    expect(formInputFromTemplate(walkT, 'time')).toMatchObject({ unit: 'minutes', metric: 'walk_minutes', target: '01:00', quickAmount: '00:30' });
-    expect(formInputFromTemplate(walkT, 'times')).toMatchObject({ unit: 'times', metric: 'walk_times', target: '2', quickAmount: '1' });
-    expect(formInputFromTemplate(sleepT, 'time')).toMatchObject({ unit: 'hours', metric: 'sleep_hours', target: '12:00', quickAmount: '' });
+    expect(formInputFromTemplate(walkT, 'time')).toMatchObject({ unit: 'minutes', metric: 'walk_minutes', target: '01:00' });
+    expect(formInputFromTemplate(walkT, 'times')).toMatchObject({ unit: 'times', metric: 'walk_times', target: '2' });
+    expect(formInputFromTemplate(sleepT, 'time')).toMatchObject({ unit: 'hours', metric: 'sleep_hours', target: '12:00' });
   });
 
   it('falls back to the template own measure when it cannot be counted that way', () => {
