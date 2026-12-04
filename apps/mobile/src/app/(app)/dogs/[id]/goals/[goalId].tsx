@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../../../../../components/Text';
 import { ErrorMessage, SecondaryButton } from '../../../../../components/ui';
 import { GoalForm } from '../../../../../components/GoalForm';
 import { deleteGoal, updateGoal } from '../../../../../lib/goals';
@@ -43,7 +44,7 @@ export default function EditGoalScreen() {
   if (!goal) {
     return (
       <View style={styles.container}>
-        <Text style={{ color: theme.text, fontSize: 18 }}>Goal not found.</Text>
+        <Text style={{ color: theme.text, fontSize: 16 }}>Goal not found.</Text>
         <SecondaryButton label="Go back" onPress={() => router.back()} />
       </View>
     );
@@ -82,10 +83,10 @@ export default function EditGoalScreen() {
         }}
       />
 
-      <View style={[styles.danger, { borderTopColor: theme.border }]}>
+      <View style={[styles.danger, { borderTopColor: theme.borderSubtle }]}>
         {confirming ? (
           <View style={styles.confirm}>
-            <Text style={{ color: theme.text, fontSize: 15 }}>
+            <Text style={{ color: theme.text, fontSize: 16 }}>
               Delete “{goal.label}”? Anything already logged for it is kept, but no longer linked to this goal. This cannot be undone.
             </Text>
             {deleteError ? <ErrorMessage>{deleteError}</ErrorMessage> : null}

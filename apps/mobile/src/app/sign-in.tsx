@@ -1,17 +1,8 @@
 import { normalizeEmail, validateCredentials, type AuthMode, type CredentialErrors } from '@watchdog/shared';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '../components/Text';
 import { supabase } from '../lib/supabase';
 import { useTheme } from '../lib/theme';
 
@@ -66,7 +57,7 @@ export default function SignInScreen() {
     setNotice(null);
   }
 
-  const inputStyle = [styles.input, { color: theme.text, borderColor: theme.border, backgroundColor: theme.surface }];
+  const inputStyle = [styles.input, { color: theme.onSurface, borderColor: theme.border, backgroundColor: theme.surface }];
 
   return (
     <KeyboardAvoidingView
@@ -134,19 +125,19 @@ export default function SignInScreen() {
           accessibilityState={{ disabled: busy }}
           onPress={submit}
           disabled={busy}
-          style={[styles.primaryButton, { backgroundColor: theme.primary, opacity: busy ? 0.7 : 1 }]}
+          style={[styles.primaryButton, { backgroundColor: theme.action, borderColor: theme.border, opacity: busy ? 0.7 : 1 }]}
         >
           {busy ? (
-            <ActivityIndicator color={theme.primaryText} />
+            <ActivityIndicator color={theme.onAction} />
           ) : (
-            <Text style={[styles.primaryButtonText, { color: theme.primaryText }]}>
+            <Text style={[styles.primaryButtonText, { color: theme.onAction }]}>
               {isSignUp ? 'Create account' : 'Sign in'}
             </Text>
           )}
         </Pressable>
 
         <Pressable accessibilityRole="button" onPress={switchMode} disabled={busy} style={styles.switchButton}>
-          <Text style={{ color: theme.primary, fontSize: 15 }}>
+          <Text style={{ color: theme.primary, fontSize: 16 }}>
             {isSignUp ? 'Already have an account? Sign in' : 'New here? Create an account'}
           </Text>
         </Pressable>
@@ -158,14 +149,14 @@ export default function SignInScreen() {
 
 const styles = StyleSheet.create({
   container: { flexGrow: 1, justifyContent: 'center', padding: 24, gap: 16, maxWidth: 480, width: '100%', alignSelf: 'center' },
-  title: { fontSize: 32, fontWeight: '700' },
+  title: { fontSize: 28, fontWeight: '700' },
   subtitle: { fontSize: 16, marginBottom: 8 },
   field: { gap: 6 },
   label: { fontSize: 14, fontWeight: '600' },
-  input: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
-  fieldError: { fontSize: 13 },
+  input: { borderWidth: 2, borderRadius: 6, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
+  fieldError: { fontSize: 14 },
   notice: { fontSize: 14 },
-  primaryButton: { minHeight: 48, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
+  primaryButton: { minHeight: 48, borderRadius: 6, borderWidth: 2, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
   primaryButtonText: { fontSize: 16, fontWeight: '600' },
   switchButton: { alignItems: 'center', paddingVertical: 8 },
 });

@@ -1,7 +1,8 @@
 import { describeGoalSource, displayUnit, formatAge, formatAmount, formatGoalTarget, formatQuickLabel, quickIncrements, quickLogCheck, summarizeGoal, type DogGoal } from '@watchdog/shared';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../../../../components/Text';
 import { DogAvatar } from '../../../../components/DogAvatar';
 import { ErrorMessage, PrimaryButton, ProgressBar, SecondaryButton } from '../../../../components/ui';
 import { chooseAndUploadPhoto, removePhoto, usePhotoUrl } from '../../../../lib/dogPhotos';
@@ -145,11 +146,11 @@ export default function DogScreen() {
       </View>
       <Text style={[styles.title, { color: theme.text, textAlign: 'center' }]}>{dog.name}</Text>
 
-      <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+      <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.borderSubtle }]}>
         {rows.map(([label, value]) => (
           <View key={label} style={styles.row}>
-            <Text style={{ color: theme.muted, fontSize: 15 }}>{label}</Text>
-            <Text style={{ color: theme.text, fontSize: 15 }}>{value}</Text>
+            <Text style={{ color: theme.muted, fontSize: 14 }}>{label}</Text>
+            <Text style={{ color: theme.text, fontSize: 16 }}>{value}</Text>
           </View>
         ))}
       </View>
@@ -166,8 +167,8 @@ export default function DogScreen() {
       {goalList.goals === null && !goalList.error ? <ActivityIndicator accessibilityLabel="Loading goals" /> : null}
 
       {goalList.goals && goalList.goals.length === 0 ? (
-        <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <Text style={{ color: theme.muted, fontSize: 15 }}>
+        <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.borderSubtle }]}>
+          <Text style={{ color: theme.muted, fontSize: 14 }}>
             No goals yet. Add one, such as a daily walk, to start tracking how {dog.name} is doing.
           </Text>
         </View>
@@ -188,22 +189,22 @@ export default function DogScreen() {
         return (
           <View
             key={goal.id}
-            style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border, opacity: active ? 1 : 0.7 }]}
+            style={[styles.card, { backgroundColor: theme.card, borderColor: theme.borderSubtle, opacity: active ? 1 : 0.7 }]}
           >
             <View style={styles.goalHeader}>
               <Text style={[styles.goalTitle, { color: theme.text }]}>{goal.label}</Text>
-              {!active ? <Text style={{ color: theme.muted, fontSize: 13 }}>Paused</Text> : null}
-              {progress?.met ? <Text style={{ color: theme.info, fontSize: 13, fontWeight: '600' }}>Goal met</Text> : null}
+              {!active ? <Text style={{ color: theme.muted, fontSize: 14 }}>Paused</Text> : null}
+              {progress?.met ? <Text style={{ color: theme.info, fontSize: 14, fontWeight: '600' }}>Goal met</Text> : null}
             </View>
             {progress ? (
               <>
-                <Text style={{ color: theme.text, fontSize: 15 }}>{progress.text}</Text>
+                <Text style={{ color: theme.text, fontSize: 16 }}>{progress.text}</Text>
                 <ProgressBar percent={progress.percent} met={progress.met} label={`${goal.label}: ${progress.text}`} />
               </>
             ) : (
-              <Text style={{ color: theme.text, fontSize: 15 }}>{formatGoalTarget(goal)}</Text>
+              <Text style={{ color: theme.text, fontSize: 16 }}>{formatGoalTarget(goal)}</Text>
             )}
-            <Text style={{ color: theme.muted, fontSize: 13 }}>
+            <Text style={{ color: theme.muted, fontSize: 14 }}>
               {progress ? `${formatGoalTarget(goal)} · ` : ''}
               {describeGoalSource(goal)}
             </Text>
@@ -231,7 +232,7 @@ export default function DogScreen() {
             })()}
             {confirming?.goalId === goal.id ? (
               <View style={styles.confirm}>
-                <Text style={{ color: theme.text, fontSize: 15 }}>
+                <Text style={{ color: theme.text, fontSize: 16 }}>
                   {confirming.kind === 'repeat-dose'
                     ? `You have already logged ${goal.period === 'daily' ? "today's" : "this week's"} dose. Log another?`
                     : `This will meet ${goal.period === 'daily' ? "today's" : "this week's"} goal. Log ${formatQuickLabel(confirming.amount, goal.unit)}?`}
@@ -288,18 +289,18 @@ const styles = StyleSheet.create({
   container: { padding: 24, gap: 16, maxWidth: 560, width: '100%', alignSelf: 'center' },
   loading: { marginTop: 48 },
   title: { fontSize: 28, fontWeight: '700' },
-  card: { borderWidth: 1, borderRadius: 14, padding: 16, gap: 10 },
+  card: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 10 },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
-  sectionTitle: { fontSize: 20, fontWeight: '700', marginTop: 8 },
+  sectionTitle: { fontSize: 16, fontWeight: '600', marginTop: 8 },
   block: { gap: 12 },
   goalHeader: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
-  goalTitle: { fontSize: 17, fontWeight: '600', flexShrink: 1 },
+  goalTitle: { fontSize: 16, fontWeight: '600', flexShrink: 1 },
   actions: { flexDirection: 'row', gap: 12 },
   confirm: { gap: 10 },
   avatarBlock: { alignItems: 'center', gap: 4 },
   photoLinks: { flexDirection: 'row', gap: 20 },
   undoRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  link: { fontSize: 15, fontWeight: '600', paddingVertical: 8 },
+  link: { fontSize: 16, fontWeight: '600', paddingVertical: 8 },
   quietRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   // Keeps the tap area at 44 pt high even though the link is plain text.
   quietLink: { minHeight: 44, textAlignVertical: 'center', lineHeight: 28 },

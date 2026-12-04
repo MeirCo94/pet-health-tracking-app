@@ -11,7 +11,8 @@ import {
 } from '@watchdog/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../../../../../components/Text';
 import { DateField, ErrorMessage, PrimaryButton, ProgressBar, SecondaryButton, TextField } from '../../../../../components/ui';
 import { createEntry, deleteEntry } from '../../../../../lib/entries';
 import { useTheme } from '../../../../../lib/theme';
@@ -70,7 +71,7 @@ export default function LogScreen() {
   if (!goal || goal.dogId !== dogId) {
     return (
       <View style={styles.container}>
-        <Text style={{ color: theme.text, fontSize: 18 }}>Goal not found.</Text>
+        <Text style={{ color: theme.text, fontSize: 16 }}>Goal not found.</Text>
         <SecondaryButton label="Go back" onPress={() => router.back()} />
       </View>
     );
@@ -79,7 +80,7 @@ export default function LogScreen() {
   if (goal.status !== 'active') {
     return (
       <View style={styles.container}>
-        <Text style={{ color: theme.text, fontSize: 18 }}>{goal.label} is paused.</Text>
+        <Text style={{ color: theme.text, fontSize: 16 }}>{goal.label} is paused.</Text>
         <Text style={{ color: theme.muted }}>Set it back to active to log activity.</Text>
         <SecondaryButton label="Go back" onPress={() => router.back()} />
       </View>
@@ -178,17 +179,17 @@ export default function LogScreen() {
       </View>
 
       {logged.length > 0 ? (
-        <View style={[styles.block, { borderTopColor: theme.border }, styles.history]}>
+        <View style={[styles.block, { borderTopColor: theme.borderSubtle }, styles.history]}>
           <Text style={[styles.heading, { color: theme.text }]}>Logged {goal.period === 'daily' ? 'today' : 'this week'}</Text>
           {removeError ? <ErrorMessage>{removeError}</ErrorMessage> : null}
           {logged.map((entry) => (
             <View key={entry.id} style={styles.entryRow}>
               <View style={styles.entryText}>
-                <Text style={{ color: theme.text, fontSize: 15 }}>
+                <Text style={{ color: theme.text, fontSize: 16 }}>
                   {formatAmount(entry.value, goal.unit)}
                   {unit ? ` ${unit}` : ''}
                 </Text>
-                <Text style={{ color: theme.muted, fontSize: 13 }}>
+                <Text style={{ color: theme.muted, fontSize: 14 }}>
                   {timeLabel(entry.loggedAt)}
                   {entry.note ? ` · ${entry.note}` : ''}
                 </Text>
@@ -213,13 +214,13 @@ export default function LogScreen() {
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 20, maxWidth: 560, width: '100%', alignSelf: 'center' },
   loading: { marginTop: 48 },
-  title: { fontSize: 24, fontWeight: '700' },
+  title: { fontSize: 28, fontWeight: '700' },
   block: { gap: 12 },
   when: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, alignItems: 'flex-start' },
   whenDate: { flexGrow: 1, minWidth: 180 },
   whenTime: { width: 140 },
   history: { borderTopWidth: 1, paddingTop: 20 },
-  heading: { fontSize: 17, fontWeight: '600' },
+  heading: { fontSize: 16, fontWeight: '600' },
   entryRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   entryText: { flex: 1, gap: 2 },
 });

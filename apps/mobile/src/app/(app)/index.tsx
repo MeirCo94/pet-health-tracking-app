@@ -2,7 +2,8 @@ import { formatAge } from '@watchdog/shared';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../../components/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ErrorMessage, PrimaryButton, SecondaryButton } from '../../components/ui';
 import { useSession } from '../../lib/auth';
@@ -49,9 +50,9 @@ export default function HomeScreen() {
         {dogs === null && !error ? <ActivityIndicator accessibilityLabel="Loading dogs" style={styles.block} /> : null}
 
         {dogs && dogs.length === 0 ? (
-          <View style={[styles.empty, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <View style={[styles.empty, { backgroundColor: theme.card, borderColor: theme.borderSubtle }]}>
             <Text style={[styles.emptyTitle, { color: theme.text }]}>No dogs yet</Text>
-            <Text style={{ color: theme.muted, fontSize: 15 }}>
+            <Text style={{ color: theme.muted, fontSize: 14 }}>
               Add your first dog to start setting goals and tracking how they are doing.
             </Text>
             <PrimaryButton label="Add your first dog" onPress={() => router.push('/dogs/new')} />
@@ -68,7 +69,7 @@ export default function HomeScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={`${dog.name}${details ? `, ${details}` : ''}`}
                   onPress={() => router.push(`/dogs/${dog.id}`)}
-                  style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}
+                  style={[styles.card, { backgroundColor: theme.card, borderColor: theme.borderSubtle }]}
                 >
                   <Text style={[styles.cardTitle, { color: theme.text }]}>{dog.name}</Text>
                   <Text style={{ color: theme.muted, fontSize: 14 }}>{details || 'No details yet'}</Text>
@@ -79,7 +80,7 @@ export default function HomeScreen() {
           </>
         ) : null}
 
-        <View style={[styles.account, { borderTopColor: theme.border }]}>
+        <View style={[styles.account, { borderTopColor: theme.borderSubtle }]}>
           <Text style={{ color: theme.muted, fontSize: 14 }}>Signed in as {session?.user.email ?? 'unknown'}</Text>
           {signOutError ? <ErrorMessage>{signOutError}</ErrorMessage> : null}
           <SecondaryButton label="Settings" onPress={() => router.push('/settings')} />
@@ -95,9 +96,9 @@ const styles = StyleSheet.create({
   container: { padding: 24, gap: 16, maxWidth: 560, width: '100%', alignSelf: 'center' },
   title: { fontSize: 28, fontWeight: '700' },
   block: { gap: 12 },
-  empty: { borderWidth: 1, borderRadius: 14, padding: 20, gap: 12 },
-  emptyTitle: { fontSize: 18, fontWeight: '600' },
-  card: { borderWidth: 1, borderRadius: 14, padding: 16, gap: 4 },
-  cardTitle: { fontSize: 18, fontWeight: '600' },
+  empty: { borderWidth: 1, borderRadius: 12, padding: 20, gap: 12 },
+  emptyTitle: { fontSize: 16, fontWeight: '600' },
+  card: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 4 },
+  cardTitle: { fontSize: 16, fontWeight: '600' },
   account: { marginTop: 24, paddingTop: 16, borderTopWidth: 1, gap: 12 },
 });

@@ -11,7 +11,8 @@ import {
 } from '@watchdog/shared';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../../../../../components/Text';
 import { AmountStepper, DateField, ErrorMessage, PrimaryButton, SecondaryButton, TextField } from '../../../../../components/ui';
 import { deleteEntry, getEntry, updateEntry } from '../../../../../lib/entries';
 import { getGoal } from '../../../../../lib/goals';
@@ -61,7 +62,7 @@ export default function EditEntryScreen() {
   if (!entry || entry.dogId !== dogId) {
     return (
       <View style={styles.container}>
-        <Text style={{ color: theme.text, fontSize: 18 }}>Entry not found.</Text>
+        <Text style={{ color: theme.text, fontSize: 16 }}>Entry not found.</Text>
         <Text style={{ color: theme.muted }}>It may have been removed.</Text>
         <SecondaryButton label="Go back" onPress={() => router.back()} />
       </View>
@@ -70,7 +71,7 @@ export default function EditEntryScreen() {
   if (entry.source !== 'manual') {
     return (
       <View style={styles.container}>
-        <Text style={{ color: theme.text, fontSize: 18 }}>This entry came from a device.</Text>
+        <Text style={{ color: theme.text, fontSize: 16 }}>This entry came from a device.</Text>
         <Text style={{ color: theme.muted }}>Only entries you logged by hand can be edited.</Text>
         <SecondaryButton label="Go back" onPress={() => router.back()} />
       </View>
@@ -167,7 +168,7 @@ function EntryForm({ entry, goal }: { entry: DogEntry; goal: DogGoal | null }) {
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 20, maxWidth: 560, width: '100%', alignSelf: 'center' },
   loading: { marginTop: 48 },
-  title: { fontSize: 24, fontWeight: '700', textAlign: 'center' },
+  title: { fontSize: 28, fontWeight: '700', textAlign: 'center' },
   when: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, alignItems: 'flex-start' },
   whenDate: { flexGrow: 1, minWidth: 180 },
   whenTime: { width: 140 },

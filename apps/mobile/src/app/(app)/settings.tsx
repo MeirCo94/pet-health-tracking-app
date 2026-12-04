@@ -1,6 +1,7 @@
 import { DELETE_CONFIRMATION_WORD, exportFileName, isDeleteConfirmed, serializeExport } from '@watchdog/shared';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../../components/Text';
 import { ErrorMessage, PrimaryButton, SecondaryButton, TextField } from '../../components/ui';
 import { deleteAccount, finishSignOut, loadAccountExport } from '../../lib/account';
 import { useSession } from '../../lib/auth';
@@ -76,7 +77,7 @@ export default function SettingsScreen() {
       <ScrollView contentContainerStyle={styles.container}>
         <View style={styles.block}>
           <Text style={[styles.heading, { color: theme.text }]}>Your account has been deleted</Text>
-          <Text style={{ color: theme.muted, fontSize: 15 }}>
+          <Text style={{ color: theme.muted, fontSize: 14 }}>
             Your dogs, goals and logged activity are gone. This device still has to finish signing out.
           </Text>
           {signOutError ? <ErrorMessage>{signOutError}</ErrorMessage> : null}
@@ -90,12 +91,12 @@ export default function SettingsScreen() {
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       <View style={styles.block}>
         <Text style={[styles.heading, { color: theme.text }]}>Account</Text>
-        <Text style={{ color: theme.muted, fontSize: 15 }}>Signed in as {email ?? 'unknown'}</Text>
+        <Text style={{ color: theme.muted, fontSize: 14 }}>Signed in as {email ?? 'unknown'}</Text>
       </View>
 
       <View style={styles.block}>
         <Text style={[styles.heading, { color: theme.text }]}>Your data</Text>
-        <Text style={{ color: theme.muted, fontSize: 15 }}>
+        <Text style={{ color: theme.muted, fontSize: 14 }}>
           Download everything saved for your account: your dogs, goals and logged activity, as one file you can keep.
         </Text>
         {exportError ? <ErrorMessage>{exportError}</ErrorMessage> : null}
@@ -103,9 +104,9 @@ export default function SettingsScreen() {
         <PrimaryButton label="Export my data" onPress={exportData} busy={exporting} />
       </View>
 
-      <View style={[styles.block, styles.danger, { borderTopColor: theme.border }]}>
+      <View style={[styles.block, styles.danger, { borderTopColor: theme.borderSubtle }]}>
         <Text style={[styles.heading, { color: theme.text }]}>Delete account</Text>
-        <Text style={{ color: theme.muted, fontSize: 15 }}>
+        <Text style={{ color: theme.muted, fontSize: 14 }}>
           This permanently deletes your account and all of your dogs, goals and logged activity. It cannot be undone.
           Export your data first if you want a copy.
         </Text>
@@ -148,6 +149,6 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 28, maxWidth: 560, width: '100%', alignSelf: 'center' },
   block: { gap: 12 },
-  heading: { fontSize: 20, fontWeight: '700' },
+  heading: { fontSize: 16, fontWeight: '600' },
   danger: { borderTopWidth: 1, paddingTop: 24 },
 });
