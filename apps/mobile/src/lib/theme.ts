@@ -60,7 +60,7 @@ const light: Theme = {
 const dark: Theme = {
   scheme: 'dark',
   background: '#4400ba',
-  card: '#5224c4',
+  card: '#4a0ec2',
   surface: '#fdfdfd',
   onSurface: '#4400ba',
   text: '#f4ca11',
