@@ -66,7 +66,7 @@ const dark: Theme = {
   text: '#f4ca11',
   muted: '#d9ccff',
   border: '#f4ca11',
-  borderSubtle: '#b98cff',
+  borderSubtle: '#a47af0',
   primary: '#f4ca11',
   primaryText: '#4400ba',
   action: '#f4ca11',
