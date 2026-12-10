@@ -10,6 +10,7 @@ export interface Theme {
   background: string;
   /** Card fill: a step lighter than `background`. Text on it uses the usual text colours. */
   card: string;
+  cardBorder: string;
   /** Input fill. White in both themes; type on it uses `onSurface`. */
   surface: string;
   onSurface: string;
@@ -39,19 +40,20 @@ export interface Theme {
 const light: Theme = {
   scheme: 'light',
   background: '#f4ca11',
-  card: '#f7d23a',
+  card: '#fdfdfd',
+  cardBorder: '#fdfdfd',
   surface: '#fdfdfd',
   onSurface: '#4400ba',
   text: '#272727',
   muted: '#4a4a4a',
   border: '#4400ba',
-  borderSubtle: '#8c4bf0',
+  borderSubtle: '#a070ec',
   primary: '#4400ba',
   primaryText: '#fdfdfd',
   action: '#fdfdfd',
   onAction: '#4400ba',
   accent: '#8438ef',
-  track: '#fdfdfd',
+  track: '#e4e0ee',
   placeholder: '#6a5a9e',
   error: '#a3201a',
   info: '#18622f',
@@ -61,6 +63,7 @@ const dark: Theme = {
   scheme: 'dark',
   background: '#4400ba',
   card: '#4a0ec2',
+  cardBorder: '#a47af0',
   surface: '#fdfdfd',
   onSurface: '#4400ba',
   text: '#f4ca11',
