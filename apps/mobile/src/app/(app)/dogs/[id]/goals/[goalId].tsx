@@ -103,7 +103,7 @@ export default function EditGoalScreen() {
 
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 16, maxWidth: 560, width: '100%', alignSelf: 'center' },
-  loading: { marginTop: 48 },
+  loading: { marginTop: 32 },
   danger: { marginTop: 24, paddingTop: 20, borderTopWidth: 1 },
   confirm: { gap: 12 },
 });

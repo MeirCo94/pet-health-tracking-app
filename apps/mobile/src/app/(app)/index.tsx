@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
   container: { padding: 24, gap: 16, maxWidth: 560, width: '100%', alignSelf: 'center' },
   title: { fontSize: 28, fontWeight: '700' },
   block: { gap: 12 },
-  empty: { borderWidth: 1, borderRadius: 12, padding: 20, gap: 12 },
+  empty: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 12 },
   emptyTitle: { fontSize: 16, fontWeight: '600' },
   card: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 4 },
   cardTitle: { fontSize: 16, fontWeight: '600' },

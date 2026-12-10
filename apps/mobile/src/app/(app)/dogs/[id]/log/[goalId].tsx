@@ -212,8 +212,8 @@ export default function LogScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 24, gap: 20, maxWidth: 560, width: '100%', alignSelf: 'center' },
-  loading: { marginTop: 48 },
+  container: { padding: 24, gap: 24, maxWidth: 560, width: '100%', alignSelf: 'center' },
+  loading: { marginTop: 32 },
   title: { fontSize: 28, fontWeight: '700' },
   block: { gap: 12 },
   when: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, alignItems: 'flex-start' },
@@ -222,5 +222,5 @@ const styles = StyleSheet.create({
   history: { borderTopWidth: 1, paddingTop: 20 },
   heading: { fontSize: 16, fontWeight: '600' },
   entryRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  entryText: { flex: 1, gap: 2 },
+  entryText: { flex: 1, gap: 4 },
 });
