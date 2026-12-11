@@ -46,4 +46,4 @@ The app uses email and password sign-in. While developing, turn off email confir
 
 ## Health data
 
-This app tracks activity against goals. It is not a medical device and does not diagnose. Health data is sensitive: never commit real dog or owner records, and use seed fixtures for tests.
+This app tracks activity against goals. It is not a medical device and does not diagnose. Health data is sensitive: never commit real pet or owner records, and use seed fixtures for tests.

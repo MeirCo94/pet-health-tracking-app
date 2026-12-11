@@ -11,7 +11,7 @@ A group of text (a card, a list row, a form section, an empty-state box) uses at
 
 | Role | Style | Use for | Examples |
 | --- | --- | --- | --- |
-| Header | 16 / 600 (`button`) | The name of the thing | "Walks", a dog's name, "No dogs yet" |
+| Header | 16 / 600 (`button`) | The name of the thing | "Walks", a pet's name, "No pets yet" |
 | Units | 16 / 400 (`body`) | The values and sentences the person reads | "42 of 60 minutes", "Goal met", detail values, empty-state copy |
 | Label | 14 / 600 (`label`) | What a value is, its status, and text links | "Daily goal", "Paused", "Logged 5 min", "Update Log", "Edit goal" |
 
@@ -22,7 +22,7 @@ Rules:
 - **A status that states a result is units.** "Goal met" reads like a value, so it is units in `info`. A status that describes state ("Paused") is a label.
 - **Page-level text sits outside the groups.** Screen titles are `header` (28 / 700) and the large amount in the stepper is `hero` (36 / 400). These are not part of a card's three.
 - **Buttons, inputs and choice pills have their own styles** (`button`, `body`, `label`) set in `apps/mobile/src/components/ui.tsx`. Use those components instead of styling text by hand.
-- Form fields keep their own hint and error text (14 / 400, the `small` style) inside `ui.tsx`. The dog avatar's initial scales with the avatar size. These are the only exceptions.
+- Form fields keep their own hint and error text (14 / 400, the `small` style) inside `ui.tsx`. The pet avatar's initial scales with the avatar size. These are the only exceptions.
 - No other sizes or weights. The app only has 14, 16, 28 and 36.
 
 ## How to apply
