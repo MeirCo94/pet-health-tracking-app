@@ -1,6 +1,6 @@
 # Watchdog
 
-Help a dog owner see whether their dog is meeting the health goals that matter, whether those are self-set activity goals or targets prescribed by a veterinarian. Works without a wearable, and integrates with existing devices and ecosystems where a real API exists.
+Help a pet owner see whether their pet is meeting the health goals that matter, whether those are self-set activity goals or targets prescribed by a veterinarian. Works without a wearable, and integrates with existing devices and ecosystems where a real API exists.
 
 One codebase for iOS and Android, built with Expo (React Native) and TypeScript.
 

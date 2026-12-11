@@ -28,14 +28,14 @@ export default function EditDogScreen() {
   }
 
   if (!loaded) {
-    return <ActivityIndicator accessibilityLabel="Loading dog" style={styles.loading} />;
+    return <ActivityIndicator accessibilityLabel="Loading pet" style={styles.loading} />;
   }
 
   if (!dog) {
     return (
       <View style={styles.container}>
-        <Text style={[textUnits, { color: theme.text }]}>Dog not found.</Text>
-        <SecondaryButton label="Back to your dogs" onPress={() => router.dismissAll()} />
+        <Text style={[textUnits, { color: theme.text }]}>Pet not found.</Text>
+        <SecondaryButton label="Back to My Pets" onPress={() => router.dismissAll()} />
       </View>
     );
   }
@@ -75,7 +75,7 @@ export default function EditDogScreen() {
             <SecondaryButton label="Cancel" onPress={() => setConfirming(false)} disabled={deleting} />
           </View>
         ) : (
-          <SecondaryButton label="Delete dog" onPress={() => setConfirming(true)} danger />
+          <SecondaryButton label="Delete pet" onPress={() => setConfirming(true)} danger />
         )}
       </View>
     </ScrollView>

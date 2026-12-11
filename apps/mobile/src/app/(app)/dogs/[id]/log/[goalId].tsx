@@ -171,7 +171,7 @@ export default function LogScreen() {
           value={note}
           onChangeText={setNote}
           autoComplete="off"
-          placeholder="Park with the neighbour's dog"
+          placeholder="Park with the neighbour's pet"
           error={errors.note}
           editable={!pending}
         />

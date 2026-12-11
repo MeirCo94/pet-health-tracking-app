@@ -25,7 +25,7 @@ describe('validateDog', () => {
   });
 
   it('requires a name', () => {
-    expect(validateDog({ ...valid, name: '   ' }, today).name).toMatch(/Enter your dog/);
+    expect(validateDog({ ...valid, name: '   ' }, today).name).toMatch(/Enter your pet/);
   });
 
   it('limits name and breed length', () => {
@@ -52,7 +52,7 @@ describe('validateDog', () => {
   });
 
   it('rejects an implausibly old birth year', () => {
-    expect(validateDog({ ...valid, birthDate: '1980-01-01' }, today).birthDate).toMatch(/old dog/);
+    expect(validateDog({ ...valid, birthDate: '1980-01-01' }, today).birthDate).toMatch(/old pet/);
     expect(validateDog({ ...valid, birthDate: '1986-01-01' }, today)).toEqual({});
   });
 });

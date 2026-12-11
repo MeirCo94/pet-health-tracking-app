@@ -37,7 +37,7 @@ export default function SettingsScreen() {
       const saved = await saveExport(exportFileName(new Date()), serializeExport(data));
       if (saved) {
         setExportNote(
-          `Exported ${data.counts.dogs} ${data.counts.dogs === 1 ? 'dog' : 'dogs'}, ${data.counts.goals} ${
+          `Exported ${data.counts.dogs} ${data.counts.dogs === 1 ? 'pet' : 'pets'}, ${data.counts.goals} ${
             data.counts.goals === 1 ? 'goal' : 'goals'
           } and ${data.counts.entries} ${data.counts.entries === 1 ? 'entry' : 'entries'}.`,
         );
@@ -79,7 +79,7 @@ export default function SettingsScreen() {
         <View style={styles.block}>
           <Text style={[styles.heading, { color: theme.text }]}>Your account has been deleted</Text>
           <Text style={[textUnits, { color: theme.muted }]}>
-            Your dogs, goals and logged activity are gone. This device still has to finish signing out.
+            Your pets, goals and logged activity are gone. This device still has to finish signing out.
           </Text>
           {signOutError ? <ErrorMessage>{signOutError}</ErrorMessage> : null}
           <PrimaryButton label="Finish signing out" onPress={retrySignOut} />
@@ -98,7 +98,7 @@ export default function SettingsScreen() {
       <View style={styles.block}>
         <Text style={[styles.heading, { color: theme.text }]}>Your data</Text>
         <Text style={[textUnits, { color: theme.muted }]}>
-          Download everything saved for your account: your dogs, goals and logged activity, as one file you can keep.
+          Download everything saved for your account: your pets, goals and logged activity, as one file you can keep.
         </Text>
         {exportError ? <ErrorMessage>{exportError}</ErrorMessage> : null}
         {exportNote ? <Text style={[textUnits, { color: theme.info }]}>{exportNote}</Text> : null}
@@ -108,7 +108,7 @@ export default function SettingsScreen() {
       <View style={[styles.block, styles.danger, { borderTopColor: theme.borderSubtle }]}>
         <Text style={[styles.heading, { color: theme.text }]}>Delete account</Text>
         <Text style={[textUnits, { color: theme.muted }]}>
-          This permanently deletes your account and all of your dogs, goals and logged activity. It cannot be undone.
+          This permanently deletes your account and all of your pets, goals and logged activity. It cannot be undone.
           Export your data first if you want a copy.
         </Text>
         {confirming ? (

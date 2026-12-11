@@ -103,15 +103,15 @@ export default function DogScreen() {
   }
 
   if (!loaded) {
-    return <ActivityIndicator accessibilityLabel="Loading dog" style={styles.loading} />;
+    return <ActivityIndicator accessibilityLabel="Loading pet" style={styles.loading} />;
   }
 
   if (!dog) {
     return (
       <View style={styles.container}>
-        <Text style={[styles.title, { color: theme.text }]}>Dog not found</Text>
+        <Text style={[styles.title, { color: theme.text }]}>Pet not found</Text>
         <Text style={{ color: theme.muted }}>It may have been deleted.</Text>
-        <PrimaryButton label="Back to your dogs" onPress={() => router.dismissAll()} />
+        <PrimaryButton label="Back to My Pets" onPress={() => router.dismissAll()} />
       </View>
     );
   }

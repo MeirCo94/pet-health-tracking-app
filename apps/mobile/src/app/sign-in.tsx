@@ -68,7 +68,7 @@ export default function SignInScreen() {
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <Text style={[styles.title, { color: theme.text }]}>Watchdog</Text>
         <Text style={[styles.subtitle, { color: theme.muted }]}>
-          {isSignUp ? 'Create an account to start tracking.' : 'Sign in to see how your dog is doing.'}
+          {isSignUp ? 'Create an account to start tracking.' : 'Sign in to see how your pet is doing.'}
         </Text>
 
         <View style={styles.field}>

@@ -71,15 +71,15 @@ export default function HomeScreen() {
           </View>
         ) : null}
 
-        {dogs === null && !error ? <ActivityIndicator accessibilityLabel="Loading dogs" style={styles.block} /> : null}
+        {dogs === null && !error ? <ActivityIndicator accessibilityLabel="Loading pets" style={styles.block} /> : null}
 
         {dogs && dogs.length === 0 ? (
           <View style={[styles.empty, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
-            <Text style={[styles.emptyTitle, { color: theme.text }]}>No dogs yet</Text>
+            <Text style={[styles.emptyTitle, { color: theme.text }]}>No pets yet</Text>
             <Text style={[textUnits, { color: theme.muted }]}>
-              Add your first dog to start setting goals and tracking how they are doing.
+              Add your first pet to start setting goals and tracking how they are doing.
             </Text>
-            <PrimaryButton label="Add your first dog" onPress={() => router.push('/dogs/new')} />
+            <PrimaryButton label="Add your first pet" onPress={() => router.push('/dogs/new')} />
           </View>
         ) : null}
 
@@ -88,7 +88,7 @@ export default function HomeScreen() {
             {dogs.map((dog) => (
               <PetCard key={dog.id} dog={dog} />
             ))}
-            <PrimaryButton label="Add a dog" onPress={() => router.push('/dogs/new')} />
+            <PrimaryButton label="Add a pet" onPress={() => router.push('/dogs/new')} />
           </>
         ) : null}
 

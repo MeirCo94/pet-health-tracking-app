@@ -66,7 +66,7 @@ export function validateDog(input: DogFormInput, today: Date = new Date()): DogF
   const breed = input.breed.trim();
   const birthDate = input.birthDate.trim();
 
-  if (name.length === 0) errors.name = "Enter your dog's name.";
+  if (name.length === 0) errors.name = "Enter your pet's name.";
   else if (name.length > MAX_DOG_NAME_LENGTH) errors.name = `Use ${MAX_DOG_NAME_LENGTH} characters or fewer.`;
 
   if (breed.length > MAX_BREED_LENGTH) errors.breed = `Use ${MAX_BREED_LENGTH} characters or fewer.`;
@@ -79,7 +79,7 @@ export function validateDog(input: DogFormInput, today: Date = new Date()): DogF
     } else if (birthDate > todayString) {
       errors.birthDate = 'The birth date cannot be in the future.';
     } else if (parsed.year < today.getFullYear() - MAX_DOG_AGE_YEARS) {
-      errors.birthDate = 'Check the year. That would be a very old dog.';
+      errors.birthDate = 'Check the year. That would be a very old pet.';
     }
   }
 
