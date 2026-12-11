@@ -1,21 +1,17 @@
 import { formatAge, type Dog } from '@watchdog/shared';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { DogAvatar } from '../../../components/DogAvatar';
 import { Text } from '../../../components/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ErrorMessage, PrimaryButton, SecondaryButton } from '../../../components/ui';
-import { useSession } from '../../../lib/auth';
 import { usePhotoUrl } from '../../../lib/dogPhotos';
-import { supabase } from '../../../lib/supabase';
 import { useTheme } from '../../../lib/theme';
 import { textLabel, textUnits } from '../../../lib/typography';
 import { useDogs } from '../../../lib/useDogs';
 
 const AVATAR_SIZE = 48;
-const SIGN_OUT_FAILED = 'Could not sign out. Check your connection and try again.';
 
 function PetCard({ dog }: { dog: Dog }) {
   const theme = useTheme();
@@ -39,26 +35,7 @@ function PetCard({ dog }: { dog: Dog }) {
 
 export default function HomeScreen() {
   const theme = useTheme();
-  const { session } = useSession();
   const { dogs, error, reload } = useDogs();
-  const [signingOut, setSigningOut] = useState(false);
-  const [signOutError, setSignOutError] = useState<string | null>(null);
-
-  async function signOut() {
-    if (signingOut) return;
-    setSigningOut(true);
-    setSignOutError(null);
-    try {
-      // On success the session clears and the router moves to the sign-in screen.
-      const { error: failure } = await supabase.auth.signOut();
-      if (failure) setSignOutError(SIGN_OUT_FAILED);
-    } catch {
-      setSignOutError(SIGN_OUT_FAILED);
-    } finally {
-      setSigningOut(false);
-    }
-  }
-
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.background }}>
       <ScrollView contentContainerStyle={styles.container}>
@@ -91,13 +68,6 @@ export default function HomeScreen() {
             <PrimaryButton label="Add a pet" onPress={() => router.push('/dogs/new')} />
           </>
         ) : null}
-
-        <View style={[styles.account, { borderTopColor: theme.borderSubtle }]}>
-          <Text style={[textLabel, { color: theme.muted }]}>Signed in as {session?.user.email ?? 'unknown'}</Text>
-          {signOutError ? <ErrorMessage>{signOutError}</ErrorMessage> : null}
-          <SecondaryButton label="Settings" onPress={() => router.push('/settings')} />
-          <SecondaryButton label={signingOut ? 'Signing out…' : 'Sign out'} onPress={signOut} disabled={signingOut} />
-        </View>
       </ScrollView>
       <StatusBar style="auto" />
     </SafeAreaView>
@@ -113,5 +83,4 @@ const styles = StyleSheet.create({
   card: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 12, flexDirection: 'row', alignItems: 'center' },
   cardText: { flex: 1, gap: 4 },
   cardTitle: { fontSize: 16, fontWeight: '600' },
-  account: { marginTop: 24, paddingTop: 16, borderTopWidth: 1, gap: 12 },
 });

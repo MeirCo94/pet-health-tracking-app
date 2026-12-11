@@ -8,12 +8,12 @@ import { textLabel } from '../lib/typography';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
-/** The four main screens, in order. `route` is the file name under `app/(app)/(tabs)/`. Profile is the My Pets screen (`index`), the app's home. */
+/** The four main screens, in order. `route` is the file name under `app/(app)/(tabs)/`. Track is the My Pets screen (`index`), the app's home. */
 const TABS = [
-  { route: 'track', label: 'Track', icon: 'trending-up' },
+  { route: 'index', label: 'Track', icon: 'trending-up' },
   { route: 'vet', label: 'Vet', icon: 'paw' },
   { route: 'owners', label: 'Owners', icon: 'chatbubble' },
-  { route: 'index', label: 'Profile', icon: 'person' },
+  { route: 'profile', label: 'Profile', icon: 'person' },
 ] as const;
 
 /** Bottom tab bar from the design system: solid icon over a label, active tab in `primary` with a bar on top. */
