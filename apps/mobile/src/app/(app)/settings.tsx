@@ -1,11 +1,13 @@
 import { DELETE_CONFIRMATION_WORD, exportFileName, isDeleteConfirmed, serializeExport } from '@watchdog/shared';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../../components/Text';
 import { ErrorMessage, PrimaryButton, SecondaryButton, TextField } from '../../components/ui';
 import { deleteAccount, finishSignOut, loadAccountExport } from '../../lib/account';
 import { useSession } from '../../lib/auth';
 import { saveExport } from '../../lib/exportFile';
 import { useTheme } from '../../lib/theme';
+import { textLabel, textUnits } from '../../lib/typography';
 
 export default function SettingsScreen() {
   const theme = useTheme();
@@ -35,7 +37,7 @@ export default function SettingsScreen() {
       const saved = await saveExport(exportFileName(new Date()), serializeExport(data));
       if (saved) {
         setExportNote(
-          `Exported ${data.counts.dogs} ${data.counts.dogs === 1 ? 'dog' : 'dogs'}, ${data.counts.goals} ${
+          `Exported ${data.counts.dogs} ${data.counts.dogs === 1 ? 'pet' : 'pets'}, ${data.counts.goals} ${
             data.counts.goals === 1 ? 'goal' : 'goals'
           } and ${data.counts.entries} ${data.counts.entries === 1 ? 'entry' : 'entries'}.`,
         );
@@ -76,8 +78,8 @@ export default function SettingsScreen() {
       <ScrollView contentContainerStyle={styles.container}>
         <View style={styles.block}>
           <Text style={[styles.heading, { color: theme.text }]}>Your account has been deleted</Text>
-          <Text style={{ color: theme.muted, fontSize: 15 }}>
-            Your dogs, goals and logged activity are gone. This device still has to finish signing out.
+          <Text style={[textUnits, { color: theme.muted }]}>
+            Your pets, goals and logged activity are gone. This device still has to finish signing out.
           </Text>
           {signOutError ? <ErrorMessage>{signOutError}</ErrorMessage> : null}
           <PrimaryButton label="Finish signing out" onPress={retrySignOut} />
@@ -90,23 +92,23 @@ export default function SettingsScreen() {
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       <View style={styles.block}>
         <Text style={[styles.heading, { color: theme.text }]}>Account</Text>
-        <Text style={{ color: theme.muted, fontSize: 15 }}>Signed in as {email ?? 'unknown'}</Text>
+        <Text style={[textLabel, { color: theme.muted }]}>Signed in as {email ?? 'unknown'}</Text>
       </View>
 
       <View style={styles.block}>
         <Text style={[styles.heading, { color: theme.text }]}>Your data</Text>
-        <Text style={{ color: theme.muted, fontSize: 15 }}>
-          Download everything saved for your account: your dogs, goals and logged activity, as one file you can keep.
+        <Text style={[textUnits, { color: theme.muted }]}>
+          Download everything saved for your account: your pets, goals and logged activity, as one file you can keep.
         </Text>
         {exportError ? <ErrorMessage>{exportError}</ErrorMessage> : null}
-        {exportNote ? <Text style={{ color: theme.info, fontSize: 14 }}>{exportNote}</Text> : null}
+        {exportNote ? <Text style={[textUnits, { color: theme.info }]}>{exportNote}</Text> : null}
         <PrimaryButton label="Export my data" onPress={exportData} busy={exporting} />
       </View>
 
-      <View style={[styles.block, styles.danger, { borderTopColor: theme.border }]}>
+      <View style={[styles.block, styles.danger, { borderTopColor: theme.borderSubtle }]}>
         <Text style={[styles.heading, { color: theme.text }]}>Delete account</Text>
-        <Text style={{ color: theme.muted, fontSize: 15 }}>
-          This permanently deletes your account and all of your dogs, goals and logged activity. It cannot be undone.
+        <Text style={[textUnits, { color: theme.muted }]}>
+          This permanently deletes your account and all of your pets, goals and logged activity. It cannot be undone.
           Export your data first if you want a copy.
         </Text>
         {confirming ? (
@@ -146,8 +148,8 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 24, gap: 28, maxWidth: 560, width: '100%', alignSelf: 'center' },
+  container: { padding: 24, gap: 24, maxWidth: 560, width: '100%', alignSelf: 'center' },
   block: { gap: 12 },
-  heading: { fontSize: 20, fontWeight: '700' },
+  heading: { fontSize: 16, fontWeight: '600' },
   danger: { borderTopWidth: 1, paddingTop: 24 },
 });

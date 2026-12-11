@@ -1,38 +1,87 @@
 import { useColorScheme } from 'react-native';
 
+/**
+ * Colour tokens from the Watchdog design system. Light is the yellow screen,
+ * dark is the purple one. Keep names and values in step with the design system.
+ */
 export interface Theme {
+  scheme: 'light' | 'dark';
+  /** Screen background. */
   background: string;
+  /** Card fill: a step lighter than `background`. Text on it uses the usual text colours. */
+  card: string;
+  cardBorder: string;
+  /** Input fill. White in both themes; type on it uses `onSurface`. */
   surface: string;
+  onSurface: string;
+  /** Body text on `background`. */
   text: string;
   muted: string;
+  /** Outlines of buttons, chips and inputs. */
   border: string;
+  /** Quieter outline for cards and divider lines. */
+  borderSubtle: string;
+  /** Tab bar and search field fill, a step darker than `background`. */
+  bar: string;
+  /** Brand text and selected state. */
   primary: string;
   primaryText: string;
+  /** Main button fill and its label. */
+  action: string;
+  onAction: string;
+  /** Progress fill, and the empty track behind it. */
+  accent: string;
+  track: string;
+  /** Hint text inside inputs, readable on `surface`. */
+  placeholder: string;
   error: string;
+  /** Goal met and the add chip (`success` in the design system). */
   info: string;
 }
 
 const light: Theme = {
-  background: '#ffffff',
-  surface: '#f4f5f7',
-  text: '#14171c',
-  muted: '#5b6472',
-  border: '#d4d8df',
-  primary: '#2456d6',
-  primaryText: '#ffffff',
-  error: '#b3261e',
-  info: '#1d6b3a',
+  scheme: 'light',
+  background: '#f4ca11',
+  card: '#fdfdfd',
+  cardBorder: '#fdfdfd',
+  surface: '#fdfdfd',
+  onSurface: '#4400ba',
+  text: '#272727',
+  muted: '#4a4a4a',
+  border: '#4400ba',
+  borderSubtle: '#a070ec',
+  bar: '#e6b80f',
+  primary: '#4400ba',
+  primaryText: '#fdfdfd',
+  action: '#fdfdfd',
+  onAction: '#4400ba',
+  accent: '#8438ef',
+  track: '#e4e0ee',
+  placeholder: '#6a5a9e',
+  error: '#a3201a',
+  info: '#18622f',
 };
 
 const dark: Theme = {
-  background: '#0f1115',
-  surface: '#1a1d23',
-  text: '#f1f3f6',
-  muted: '#9aa3b2',
-  border: '#343944',
-  primary: '#6c94ff',
-  primaryText: '#0f1115',
-  error: '#ff8a80',
+  scheme: 'dark',
+  background: '#4400ba',
+  card: '#4a0ec2',
+  cardBorder: '#a47af0',
+  surface: '#fdfdfd',
+  onSurface: '#4400ba',
+  text: '#f4ca11',
+  muted: '#d9ccff',
+  border: '#f4ca11',
+  borderSubtle: '#a47af0',
+  bar: '#38009a',
+  primary: '#f4ca11',
+  primaryText: '#4400ba',
+  action: '#f4ca11',
+  onAction: '#4400ba',
+  accent: '#b98cff',
+  track: '#6a3fd0',
+  placeholder: '#6a5a9e',
+  error: '#ffb4ab',
   info: '#7fd39b',
 };
 

@@ -1,12 +1,14 @@
 import { describeGoalSource, displayUnit, formatAge, formatAmount, formatGoalTarget, formatQuickLabel, quickIncrements, quickLogCheck, summarizeGoal, type DogGoal } from '@watchdog/shared';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../../../../components/Text';
 import { DogAvatar } from '../../../../components/DogAvatar';
-import { ErrorMessage, PrimaryButton, ProgressBar, SecondaryButton } from '../../../../components/ui';
+import { ErrorMessage, GhostButton, PrimaryButton, ProgressBar, SecondaryButton } from '../../../../components/ui';
 import { chooseAndUploadPhoto, removePhoto, usePhotoUrl } from '../../../../lib/dogPhotos';
 import { createEntry, deleteEntry } from '../../../../lib/entries';
 import { useTheme } from '../../../../lib/theme';
+import { textLabel, textUnits } from '../../../../lib/typography';
 import { useDog } from '../../../../lib/useDogs';
 import { useWeekEntries } from '../../../../lib/useEntries';
 import { useGoals } from '../../../../lib/useGoals';
@@ -101,15 +103,15 @@ export default function DogScreen() {
   }
 
   if (!loaded) {
-    return <ActivityIndicator accessibilityLabel="Loading dog" style={styles.loading} />;
+    return <ActivityIndicator accessibilityLabel="Loading pet" style={styles.loading} />;
   }
 
   if (!dog) {
     return (
       <View style={styles.container}>
-        <Text style={[styles.title, { color: theme.text }]}>Dog not found</Text>
+        <Text style={[styles.title, { color: theme.text }]}>Pet not found</Text>
         <Text style={{ color: theme.muted }}>It may have been deleted.</Text>
-        <PrimaryButton label="Back to your dogs" onPress={() => router.dismissAll()} />
+        <PrimaryButton label="Back to My Pets" onPress={() => router.dismissAll()} />
       </View>
     );
   }
@@ -127,29 +129,22 @@ export default function DogScreen() {
       <View style={styles.avatarBlock}>
         <DogAvatar name={dog.name} url={photoUrl} />
         <View style={styles.photoLinks}>
-          <Text
-            accessibilityRole="button"
-            accessibilityState={{ disabled: photoBusy }}
+          <GhostButton
+            label={photoBusy ? 'Saving…' : dog.photoPath ? 'Change photo' : 'Upload photo'}
             onPress={changePhoto}
-            style={[styles.link, { color: theme.primary, opacity: photoBusy ? 0.6 : 1 }]}
-          >
-            {photoBusy ? 'Saving…' : dog.photoPath ? 'Change photo' : 'Upload photo'}
-          </Text>
-          {dog.photoPath && !photoBusy ? (
-            <Text accessibilityRole="button" onPress={deletePhoto} style={[styles.link, { color: theme.muted }]}>
-              Remove
-            </Text>
-          ) : null}
+            disabled={photoBusy}
+          />
+          {dog.photoPath && !photoBusy ? <GhostButton label="Remove" onPress={deletePhoto} muted /> : null}
         </View>
         {photoError ? <ErrorMessage>{photoError}</ErrorMessage> : null}
       </View>
       <Text style={[styles.title, { color: theme.text, textAlign: 'center' }]}>{dog.name}</Text>
 
-      <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+      <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
         {rows.map(([label, value]) => (
           <View key={label} style={styles.row}>
-            <Text style={{ color: theme.muted, fontSize: 15 }}>{label}</Text>
-            <Text style={{ color: theme.text, fontSize: 15 }}>{value}</Text>
+            <Text style={[textLabel, { color: theme.muted }]}>{label}</Text>
+            <Text style={[textUnits, { color: theme.text }]}>{value}</Text>
           </View>
         ))}
       </View>
@@ -166,8 +161,8 @@ export default function DogScreen() {
       {goalList.goals === null && !goalList.error ? <ActivityIndicator accessibilityLabel="Loading goals" /> : null}
 
       {goalList.goals && goalList.goals.length === 0 ? (
-        <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <Text style={{ color: theme.muted, fontSize: 15 }}>
+        <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
+          <Text style={[textLabel, { color: theme.muted }]}>
             No goals yet. Add one, such as a daily walk, to start tracking how {dog.name} is doing.
           </Text>
         </View>
@@ -188,22 +183,22 @@ export default function DogScreen() {
         return (
           <View
             key={goal.id}
-            style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border, opacity: active ? 1 : 0.7 }]}
+            style={[styles.card, { backgroundColor: theme.card, borderColor: theme.cardBorder, opacity: active ? 1 : 0.7 }]}
           >
             <View style={styles.goalHeader}>
               <Text style={[styles.goalTitle, { color: theme.text }]}>{goal.label}</Text>
-              {!active ? <Text style={{ color: theme.muted, fontSize: 13 }}>Paused</Text> : null}
-              {progress?.met ? <Text style={{ color: theme.info, fontSize: 13, fontWeight: '600' }}>Goal met</Text> : null}
+              {!active ? <Text style={[textLabel, { color: theme.muted }]}>Paused</Text> : null}
+              {progress?.met ? <Text style={[textUnits, { color: theme.info }]}>Goal met</Text> : null}
             </View>
             {progress ? (
               <>
-                <Text style={{ color: theme.text, fontSize: 15 }}>{progress.text}</Text>
+                <Text style={[textUnits, { color: theme.text }]}>{progress.text}</Text>
                 <ProgressBar percent={progress.percent} met={progress.met} label={`${goal.label}: ${progress.text}`} />
               </>
             ) : (
-              <Text style={{ color: theme.text, fontSize: 15 }}>{formatGoalTarget(goal)}</Text>
+              <Text style={[textUnits, { color: theme.text }]}>{formatGoalTarget(goal)}</Text>
             )}
-            <Text style={{ color: theme.muted, fontSize: 13 }}>
+            <Text style={[textLabel, { color: theme.muted }]}>
               {progress ? `${formatGoalTarget(goal)} · ` : ''}
               {describeGoalSource(goal)}
             </Text>
@@ -212,26 +207,18 @@ export default function DogScreen() {
               const last = quick?.goalId === goal.id ? weekEntries.entries?.find((e) => e.id === quick.entryId) : undefined;
               return last ? (
                 <View style={styles.undoRow}>
-                  <Text style={{ color: theme.info, fontSize: 14, flexShrink: 1 }}>
+                  <Text style={[textLabel, { color: theme.info, flexShrink: 1 }]}>
                     Logged {formatAmount(last.value, goal.unit)}
                     {goal.unit ? ` ${displayUnit(goal.unit)}` : ''}
                   </Text>
-                  <Text
-                    accessibilityRole="button"
-                    onPress={() => router.push(`/dogs/${dog.id}/entry/${last.id}`)}
-                    style={[styles.link, { color: theme.primary }]}
-                  >
-                    Edit
-                  </Text>
-                  <Text accessibilityRole="button" onPress={() => undoQuick(last.id)} style={[styles.link, { color: theme.primary }]}>
-                    Undo
-                  </Text>
+                  <GhostButton label="Edit" onPress={() => router.push(`/dogs/${dog.id}/entry/${last.id}`)} />
+                  <GhostButton label="Undo" onPress={() => undoQuick(last.id)} />
                 </View>
               ) : null;
             })()}
             {confirming?.goalId === goal.id ? (
               <View style={styles.confirm}>
-                <Text style={{ color: theme.text, fontSize: 15 }}>
+                <Text style={[textUnits, { color: theme.text }]}>
                   {confirming.kind === 'repeat-dose'
                     ? `You have already logged ${goal.period === 'daily' ? "today's" : "this week's"} dose. Log another?`
                     : `This will meet ${goal.period === 'daily' ? "today's" : "this week's"} goal. Log ${formatQuickLabel(confirming.amount, goal.unit)}?`}
@@ -257,21 +244,9 @@ export default function DogScreen() {
             ) : null}
             <View style={styles.quietRow}>
               {active ? (
-                <Text
-                  accessibilityRole="button"
-                  onPress={() => router.push(`/dogs/${dog.id}/log/${goal.id}`)}
-                  style={[styles.link, styles.quietLink, { color: theme.primary }]}
-                >
-                  Update Log
-                </Text>
+                <GhostButton label="Update Log" onPress={() => router.push(`/dogs/${dog.id}/log/${goal.id}`)} />
               ) : null}
-              <Text
-                accessibilityRole="button"
-                onPress={() => router.push(`/dogs/${dog.id}/goals/${goal.id}`)}
-                style={[styles.link, styles.quietLink, { color: theme.muted }]}
-              >
-                Edit goal
-              </Text>
+              <GhostButton label="Edit goal" onPress={() => router.push(`/dogs/${dog.id}/goals/${goal.id}`)} muted />
             </View>
           </View>
         );
@@ -286,22 +261,19 @@ export default function DogScreen() {
 
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 16, maxWidth: 560, width: '100%', alignSelf: 'center' },
-  loading: { marginTop: 48 },
+  loading: { marginTop: 32 },
   title: { fontSize: 28, fontWeight: '700' },
-  card: { borderWidth: 1, borderRadius: 14, padding: 16, gap: 10 },
+  card: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 12 },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
-  sectionTitle: { fontSize: 20, fontWeight: '700', marginTop: 8 },
+  sectionTitle: { fontSize: 16, fontWeight: '600', marginTop: 8 },
   block: { gap: 12 },
   goalHeader: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
-  goalTitle: { fontSize: 17, fontWeight: '600', flexShrink: 1 },
+  goalTitle: { fontSize: 16, fontWeight: '600', flexShrink: 1 },
   actions: { flexDirection: 'row', gap: 12 },
-  confirm: { gap: 10 },
+  confirm: { gap: 8 },
   avatarBlock: { alignItems: 'center', gap: 4 },
-  photoLinks: { flexDirection: 'row', gap: 20 },
+  photoLinks: { flexDirection: 'row', gap: 16 },
   undoRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  link: { fontSize: 15, fontWeight: '600', paddingVertical: 8 },
   quietRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  // Keeps the tap area at 44 pt high even though the link is plain text.
-  quietLink: { minHeight: 44, textAlignVertical: 'center', lineHeight: 28 },
   action: { flex: 1 },
 });

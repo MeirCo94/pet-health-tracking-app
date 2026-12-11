@@ -7,7 +7,7 @@ export default function NewDogScreen() {
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       <DogForm
-        submitLabel="Add dog"
+        submitLabel="Add pet"
         onSubmit={async (values) => {
           const dog = await createDog(values);
           router.replace(`/dogs/${dog.id}`);

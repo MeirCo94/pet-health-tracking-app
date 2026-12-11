@@ -11,10 +11,12 @@ import {
 } from '@watchdog/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../../../../../components/Text';
 import { DateField, ErrorMessage, PrimaryButton, ProgressBar, SecondaryButton, TextField } from '../../../../../components/ui';
 import { createEntry, deleteEntry } from '../../../../../lib/entries';
 import { useTheme } from '../../../../../lib/theme';
+import { textLabel, textUnits } from '../../../../../lib/typography';
 import { useWeekEntries } from '../../../../../lib/useEntries';
 import { useGoal } from '../../../../../lib/useGoals';
 
@@ -70,7 +72,7 @@ export default function LogScreen() {
   if (!goal || goal.dogId !== dogId) {
     return (
       <View style={styles.container}>
-        <Text style={{ color: theme.text, fontSize: 18 }}>Goal not found.</Text>
+        <Text style={[textUnits, { color: theme.text }]}>Goal not found.</Text>
         <SecondaryButton label="Go back" onPress={() => router.back()} />
       </View>
     );
@@ -79,7 +81,7 @@ export default function LogScreen() {
   if (goal.status !== 'active') {
     return (
       <View style={styles.container}>
-        <Text style={{ color: theme.text, fontSize: 18 }}>{goal.label} is paused.</Text>
+        <Text style={[textUnits, { color: theme.text }]}>{goal.label} is paused.</Text>
         <Text style={{ color: theme.muted }}>Set it back to active to log activity.</Text>
         <SecondaryButton label="Go back" onPress={() => router.back()} />
       </View>
@@ -128,9 +130,9 @@ export default function LogScreen() {
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       <Text style={[styles.title, { color: theme.text }]}>{goal.label}</Text>
       <View style={styles.block}>
-        <Text style={{ color: theme.text, fontSize: 16 }}>{progress.text}</Text>
+        <Text style={[textUnits, { color: theme.text }]}>{progress.text}</Text>
         <ProgressBar percent={progress.percent} met={progress.met} label={progress.text} />
-        {progress.met ? <Text style={{ color: theme.info, fontSize: 14, fontWeight: '600' }}>Goal met</Text> : null}
+        {progress.met ? <Text style={[textUnits, { color: theme.info }]}>Goal met</Text> : null}
       </View>
 
       <View style={styles.block}>
@@ -169,7 +171,7 @@ export default function LogScreen() {
           value={note}
           onChangeText={setNote}
           autoComplete="off"
-          placeholder="Park with the neighbour's dog"
+          placeholder="Park with the neighbour's pet"
           error={errors.note}
           editable={!pending}
         />
@@ -178,17 +180,17 @@ export default function LogScreen() {
       </View>
 
       {logged.length > 0 ? (
-        <View style={[styles.block, { borderTopColor: theme.border }, styles.history]}>
+        <View style={[styles.block, { borderTopColor: theme.borderSubtle }, styles.history]}>
           <Text style={[styles.heading, { color: theme.text }]}>Logged {goal.period === 'daily' ? 'today' : 'this week'}</Text>
           {removeError ? <ErrorMessage>{removeError}</ErrorMessage> : null}
           {logged.map((entry) => (
             <View key={entry.id} style={styles.entryRow}>
               <View style={styles.entryText}>
-                <Text style={{ color: theme.text, fontSize: 15 }}>
+                <Text style={[textUnits, { color: theme.text }]}>
                   {formatAmount(entry.value, goal.unit)}
                   {unit ? ` ${unit}` : ''}
                 </Text>
-                <Text style={{ color: theme.muted, fontSize: 13 }}>
+                <Text style={[textLabel, { color: theme.muted }]}>
                   {timeLabel(entry.loggedAt)}
                   {entry.note ? ` · ${entry.note}` : ''}
                 </Text>
@@ -211,15 +213,15 @@ export default function LogScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 24, gap: 20, maxWidth: 560, width: '100%', alignSelf: 'center' },
-  loading: { marginTop: 48 },
-  title: { fontSize: 24, fontWeight: '700' },
+  container: { padding: 24, gap: 24, maxWidth: 560, width: '100%', alignSelf: 'center' },
+  loading: { marginTop: 32 },
+  title: { fontSize: 28, fontWeight: '700' },
   block: { gap: 12 },
   when: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, alignItems: 'flex-start' },
   whenDate: { flexGrow: 1, minWidth: 180 },
   whenTime: { width: 140 },
   history: { borderTopWidth: 1, paddingTop: 20 },
-  heading: { fontSize: 17, fontWeight: '600' },
+  heading: { fontSize: 16, fontWeight: '600' },
   entryRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  entryText: { flex: 1, gap: 2 },
+  entryText: { flex: 1, gap: 4 },
 });

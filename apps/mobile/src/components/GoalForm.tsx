@@ -21,8 +21,10 @@ import {
   type GoalValues,
 } from '@watchdog/shared';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from './Text';
 import { useTheme } from '../lib/theme';
+import { textUnits } from '../lib/typography';
 import { ChoiceGroup, ErrorMessage, PrimaryButton, TextField } from './ui';
 
 const CUSTOM = 'custom';
@@ -187,7 +189,7 @@ export function GoalForm({
         editable={!busy}
       />
 
-      {measure === 'other' ? (
+      {measure === 'other' && !unitLocked ? (
         <TextField
           label="Unit"
           value={form.unit}
@@ -196,8 +198,7 @@ export function GoalForm({
           autoComplete="off"
           placeholder="walks, cups, …"
           error={errors.unit}
-          hint={unitLocked ? 'The unit cannot change once activity is logged. Add a new goal to use a different unit.' : undefined}
-          editable={!busy && !unitLocked}
+          editable={!busy}
         />
       ) : null}
 
@@ -223,7 +224,7 @@ export function GoalForm({
             error={errors.prescribedBy}
             editable={!busy}
           />
-          <Text style={{ color: theme.muted, fontSize: 13 }}>
+          <Text style={[textUnits, { color: theme.muted }]}>
             Enter the target exactly as your vet gave it. Watchdog tracks activity and does not give medical advice.
           </Text>
         </>

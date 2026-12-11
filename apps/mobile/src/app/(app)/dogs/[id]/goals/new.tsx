@@ -12,7 +12,7 @@ export default function NewGoalScreen() {
       <GoalForm
         submitLabel="Add goal"
         onSubmit={async (values) => {
-          if (!dogId) throw new Error('Missing dog.');
+          if (!dogId) throw new Error('Missing pet.');
           await createGoal(dogId, values);
           router.back();
         }}
