@@ -3,9 +3,9 @@ import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../components/Text';
+import { GhostButton } from '../components/ui';
 import { supabase } from '../lib/supabase';
 import { useTheme } from '../lib/theme';
-import { textLabel } from '../lib/typography';
 
 type Notice = { kind: 'error' | 'info'; text: string };
 
@@ -137,11 +137,12 @@ export default function SignInScreen() {
           )}
         </Pressable>
 
-        <Pressable accessibilityRole="button" onPress={switchMode} disabled={busy} style={styles.switchButton}>
-          <Text style={[textLabel, { color: theme.primary }]}>
-            {isSignUp ? 'Already have an account? Sign in' : 'New here? Create an account'}
-          </Text>
-        </Pressable>
+        <GhostButton
+          label={isSignUp ? 'Already have an account? Sign in' : 'New here? Create an account'}
+          onPress={switchMode}
+          disabled={busy}
+          style={styles.switchButton}
+        />
         <StatusBar style="auto" />
       </ScrollView>
     </KeyboardAvoidingView>
@@ -159,5 +160,5 @@ const styles = StyleSheet.create({
   notice: { fontSize: 14 },
   primaryButton: { minHeight: 48, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
   primaryButtonText: { fontSize: 16, fontWeight: '600' },
-  switchButton: { alignItems: 'center', paddingVertical: 8 },
+  switchButton: { alignItems: 'center' },
 });

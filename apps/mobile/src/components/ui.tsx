@@ -1,7 +1,7 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { adjustValue, displayUnit, formatAmount, isTimeUnit, maskTimeInput, parseAmount, parseDate, toLocalDateString } from '@watchdog/shared';
 import { createElement, type ReactNode } from 'react';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, View, type TextInputProps } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 import { Text, TextInput } from './Text';
 import { useTheme } from '../lib/theme';
 import { textLabel, textUnits } from '../lib/typography';
@@ -55,6 +55,34 @@ export function SecondaryButton({
       style={[styles.button, styles.outlined, { borderColor: danger ? theme.error : theme.border, opacity: disabled ? 0.6 : 1 }]}
     >
       <Text style={[styles.buttonText, { color }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+/** Text only: no fill, outline or underline. For quiet actions such as Edit, Undo and Change photo. */
+export function GhostButton({
+  label,
+  onPress,
+  disabled = false,
+  muted = false,
+  style,
+}: {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  muted?: boolean;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={[styles.ghost, { opacity: disabled ? 0.6 : 1 }, style]}
+    >
+      <Text style={[textLabel, { color: muted ? theme.muted : theme.primary }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -363,6 +391,8 @@ const styles = StyleSheet.create({
   chip: { borderWidth: 2, borderRadius: 6, minHeight: 44, minWidth: 64, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   pickerRow: { alignItems: 'flex-start' },
   track: { height: 8, borderRadius: 4, overflow: 'hidden' },
+  // Keeps the tap area at 44 pt high even though the button is plain text.
+  ghost: { minHeight: 44, justifyContent: 'center' },
   button: { minHeight: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
   buttonText: { fontSize: 16, fontWeight: '600' },
   outlined: { borderWidth: 2 },

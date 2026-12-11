@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../../../../components/Text';
 import { DogAvatar } from '../../../../components/DogAvatar';
-import { ErrorMessage, PrimaryButton, ProgressBar, SecondaryButton } from '../../../../components/ui';
+import { ErrorMessage, GhostButton, PrimaryButton, ProgressBar, SecondaryButton } from '../../../../components/ui';
 import { chooseAndUploadPhoto, removePhoto, usePhotoUrl } from '../../../../lib/dogPhotos';
 import { createEntry, deleteEntry } from '../../../../lib/entries';
 import { useTheme } from '../../../../lib/theme';
@@ -129,19 +129,12 @@ export default function DogScreen() {
       <View style={styles.avatarBlock}>
         <DogAvatar name={dog.name} url={photoUrl} />
         <View style={styles.photoLinks}>
-          <Text
-            accessibilityRole="button"
-            accessibilityState={{ disabled: photoBusy }}
+          <GhostButton
+            label={photoBusy ? 'Saving…' : dog.photoPath ? 'Change photo' : 'Upload photo'}
             onPress={changePhoto}
-            style={[styles.link, { color: theme.primary, opacity: photoBusy ? 0.6 : 1 }]}
-          >
-            {photoBusy ? 'Saving…' : dog.photoPath ? 'Change photo' : 'Upload photo'}
-          </Text>
-          {dog.photoPath && !photoBusy ? (
-            <Text accessibilityRole="button" onPress={deletePhoto} style={[styles.link, { color: theme.muted }]}>
-              Remove
-            </Text>
-          ) : null}
+            disabled={photoBusy}
+          />
+          {dog.photoPath && !photoBusy ? <GhostButton label="Remove" onPress={deletePhoto} muted /> : null}
         </View>
         {photoError ? <ErrorMessage>{photoError}</ErrorMessage> : null}
       </View>
@@ -218,16 +211,8 @@ export default function DogScreen() {
                     Logged {formatAmount(last.value, goal.unit)}
                     {goal.unit ? ` ${displayUnit(goal.unit)}` : ''}
                   </Text>
-                  <Text
-                    accessibilityRole="button"
-                    onPress={() => router.push(`/dogs/${dog.id}/entry/${last.id}`)}
-                    style={[styles.link, { color: theme.primary }]}
-                  >
-                    Edit
-                  </Text>
-                  <Text accessibilityRole="button" onPress={() => undoQuick(last.id)} style={[styles.link, { color: theme.primary }]}>
-                    Undo
-                  </Text>
+                  <GhostButton label="Edit" onPress={() => router.push(`/dogs/${dog.id}/entry/${last.id}`)} />
+                  <GhostButton label="Undo" onPress={() => undoQuick(last.id)} />
                 </View>
               ) : null;
             })()}
@@ -259,21 +244,9 @@ export default function DogScreen() {
             ) : null}
             <View style={styles.quietRow}>
               {active ? (
-                <Text
-                  accessibilityRole="button"
-                  onPress={() => router.push(`/dogs/${dog.id}/log/${goal.id}`)}
-                  style={[styles.link, styles.quietLink, { color: theme.primary }]}
-                >
-                  Update Log
-                </Text>
+                <GhostButton label="Update Log" onPress={() => router.push(`/dogs/${dog.id}/log/${goal.id}`)} />
               ) : null}
-              <Text
-                accessibilityRole="button"
-                onPress={() => router.push(`/dogs/${dog.id}/goals/${goal.id}`)}
-                style={[styles.link, styles.quietLink, { color: theme.muted }]}
-              >
-                Edit goal
-              </Text>
+              <GhostButton label="Edit goal" onPress={() => router.push(`/dogs/${dog.id}/goals/${goal.id}`)} muted />
             </View>
           </View>
         );
@@ -301,9 +274,6 @@ const styles = StyleSheet.create({
   avatarBlock: { alignItems: 'center', gap: 4 },
   photoLinks: { flexDirection: 'row', gap: 16 },
   undoRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  link: { ...textLabel, paddingVertical: 8 },
   quietRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  // Keeps the tap area at 44 pt high even though the link is plain text.
-  quietLink: { minHeight: 44, textAlignVertical: 'center', lineHeight: 28 },
   action: { flex: 1 },
 });

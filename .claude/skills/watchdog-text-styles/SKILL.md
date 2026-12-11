@@ -18,7 +18,7 @@ A group of text (a card, a list row, a form section, an empty-state box) uses at
 Rules:
 
 - **Color carries meaning, style does not.** `text` for primary content, `muted` for secondary, `primary` for links, `info` for success, `error` for problems. Changing color never means changing size or weight.
-- **Links and the label share a style.** A text link inside a group is the label style in `primary` (or `muted` for quiet ones). Do not make links larger or bolder than the label next to them.
+- **Links and the label share a style.** A text link inside a group is the label style in `primary` (or `muted` for quiet ones). Use `GhostButton` from `ui.tsx` for them rather than styling text by hand. Do not make links larger or bolder than the label next to them.
 - **A status that states a result is units.** "Goal met" reads like a value, so it is units in `info`. A status that describes state ("Paused") is a label.
 - **Page-level text sits outside the groups.** Screen titles are `header` (28 / 700) and the large amount in the stepper is `hero` (36 / 400). These are not part of a card's three.
 - **Buttons, inputs and choice pills have their own styles** (`button`, `body`, `label`) set in `apps/mobile/src/components/ui.tsx`. Use those components instead of styling text by hand.
