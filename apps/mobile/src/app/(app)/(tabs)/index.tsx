@@ -95,6 +95,7 @@ export default function HomeScreen() {
         <View style={[styles.account, { borderTopColor: theme.borderSubtle }]}>
           <Text style={[textLabel, { color: theme.muted }]}>Signed in as {session?.user.email ?? 'unknown'}</Text>
           {signOutError ? <ErrorMessage>{signOutError}</ErrorMessage> : null}
+          <SecondaryButton label="Settings" onPress={() => router.push('/settings')} />
           <SecondaryButton label={signingOut ? 'Signing out…' : 'Sign out'} onPress={signOut} disabled={signingOut} />
         </View>
       </ScrollView>

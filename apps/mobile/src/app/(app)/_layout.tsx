@@ -14,6 +14,7 @@ export default function AppLayout() {
       }}
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="settings" options={{ title: 'Settings' }} />
       <Stack.Screen name="dogs/new" options={{ title: 'Add pet' }} />
       <Stack.Screen name="dogs/[id]/index" options={{ title: '' }} />
       <Stack.Screen name="dogs/[id]/edit" options={{ title: 'Edit pet' }} />
