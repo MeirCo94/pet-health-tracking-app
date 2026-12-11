@@ -194,7 +194,7 @@ export default function DogScreen() {
             <View style={styles.goalHeader}>
               <Text style={[styles.goalTitle, { color: theme.text }]}>{goal.label}</Text>
               {!active ? <Text style={[styles.label, { color: theme.muted }]}>Paused</Text> : null}
-              {progress?.met ? <Text style={[styles.label, { color: theme.info }]}>Goal met</Text> : null}
+              {progress?.met ? <Text style={[styles.units, { color: theme.info }]}>Goal met</Text> : null}
             </View>
             {progress ? (
               <>
