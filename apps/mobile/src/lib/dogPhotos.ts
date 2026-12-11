@@ -7,6 +7,24 @@ const BUCKET = 'dog-photos';
 /** How long a photo link works. The app asks for a fresh one each time a dog is opened. */
 const LINK_SECONDS = 60 * 60;
 
+const BASE64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+function base64ToBytes(input: string): ArrayBuffer {
+  const clean = input.replace(/[^A-Za-z0-9+/]/g, '');
+  const out = new Uint8Array(Math.floor((clean.length * 3) / 4));
+  let o = 0;
+  for (let i = 0; i < clean.length; i += 4) {
+    const a = BASE64_CHARS.indexOf(clean[i]!);
+    const b = BASE64_CHARS.indexOf(clean[i + 1]!);
+    const c = i + 2 < clean.length ? BASE64_CHARS.indexOf(clean[i + 2]!) : -1;
+    const d = i + 3 < clean.length ? BASE64_CHARS.indexOf(clean[i + 3]!) : -1;
+    out[o++] = (a << 2) | (b >> 4);
+    if (c >= 0) out[o++] = ((b & 15) << 4) | (c >> 2);
+    if (d >= 0) out[o++] = ((c & 3) << 6) | d;
+  }
+  return out.buffer;
+}
+
 /**
  * Lets the owner pick a square photo and stores it as this dog's photo, replacing any earlier one.
  * Returns false when the owner cancelled. Throws with a plain message if it could not be saved.
@@ -17,13 +35,16 @@ export async function chooseAndUploadPhoto(dog: Pick<Dog, 'id' | 'ownerId'>): Pr
     allowsEditing: true,
     aspect: [1, 1],
     quality: 0.7,
+    // Read the bytes straight from the picker: fetch() on a local file URI is unreliable in Expo Go.
+    base64: true,
   });
   const asset = picked.canceled ? null : picked.assets[0];
   if (!asset) return false;
 
   let bytes: ArrayBuffer;
   try {
-    bytes = await (await fetch(asset.uri)).arrayBuffer();
+    if (!asset.base64) throw new Error('empty');
+    bytes = base64ToBytes(asset.base64);
   } catch {
     throw new Error('That photo could not be read. Choose another.');
   }
