@@ -1,18 +1,41 @@
-import { formatAge } from '@watchdog/shared';
+import { formatAge, type Dog } from '@watchdog/shared';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { DogAvatar } from '../../components/DogAvatar';
 import { Text } from '../../components/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ErrorMessage, PrimaryButton, SecondaryButton } from '../../components/ui';
 import { useSession } from '../../lib/auth';
+import { usePhotoUrl } from '../../lib/dogPhotos';
 import { supabase } from '../../lib/supabase';
 import { useTheme } from '../../lib/theme';
 import { textLabel, textUnits } from '../../lib/typography';
 import { useDogs } from '../../lib/useDogs';
 
+const AVATAR_SIZE = 48;
 const SIGN_OUT_FAILED = 'Could not sign out. Check your connection and try again.';
+
+function DogCard({ dog }: { dog: Dog }) {
+  const theme = useTheme();
+  const photoUrl = usePhotoUrl(dog.photoPath, dog.updatedAt);
+  const details = [dog.breed, formatAge(dog.birthDate)].filter(Boolean).join(' · ');
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${dog.name}${details ? `, ${details}` : ''}`}
+      onPress={() => router.push(`/dogs/${dog.id}`)}
+      style={[styles.card, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}
+    >
+      <DogAvatar name={dog.name} url={photoUrl} size={AVATAR_SIZE} />
+      <View style={styles.cardText}>
+        <Text style={[styles.cardTitle, { color: theme.text }]}>{dog.name}</Text>
+        <Text style={[textLabel, { color: theme.muted }]}>{details || 'No details yet'}</Text>
+      </View>
+    </Pressable>
+  );
+}
 
 export default function HomeScreen() {
   const theme = useTheme();
@@ -62,21 +85,9 @@ export default function HomeScreen() {
 
         {dogs && dogs.length > 0 ? (
           <>
-            {dogs.map((dog) => {
-              const details = [dog.breed, formatAge(dog.birthDate)].filter(Boolean).join(' · ');
-              return (
-                <Pressable
-                  key={dog.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${dog.name}${details ? `, ${details}` : ''}`}
-                  onPress={() => router.push(`/dogs/${dog.id}`)}
-                  style={[styles.card, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}
-                >
-                  <Text style={[styles.cardTitle, { color: theme.text }]}>{dog.name}</Text>
-                  <Text style={[textLabel, { color: theme.muted }]}>{details || 'No details yet'}</Text>
-                </Pressable>
-              );
-            })}
+            {dogs.map((dog) => (
+              <DogCard key={dog.id} dog={dog} />
+            ))}
             <PrimaryButton label="Add a dog" onPress={() => router.push('/dogs/new')} />
           </>
         ) : null}
@@ -99,7 +110,8 @@ const styles = StyleSheet.create({
   block: { gap: 12 },
   empty: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 12 },
   emptyTitle: { fontSize: 16, fontWeight: '600' },
-  card: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 4 },
+  card: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 12, flexDirection: 'row', alignItems: 'center' },
+  cardText: { flex: 1, gap: 4 },
   cardTitle: { fontSize: 16, fontWeight: '600' },
   account: { marginTop: 24, paddingTop: 16, borderTopWidth: 1, gap: 12 },
 });
