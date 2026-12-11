@@ -17,7 +17,7 @@ import { useDogs } from '../../lib/useDogs';
 const AVATAR_SIZE = 48;
 const SIGN_OUT_FAILED = 'Could not sign out. Check your connection and try again.';
 
-function DogCard({ dog }: { dog: Dog }) {
+function PetCard({ dog }: { dog: Dog }) {
   const theme = useTheme();
   const photoUrl = usePhotoUrl(dog.photoPath, dog.updatedAt);
   const details = [dog.breed, formatAge(dog.birthDate)].filter(Boolean).join(' · ');
@@ -62,7 +62,7 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.background }}>
       <ScrollView contentContainerStyle={styles.container}>
-        <Text style={[styles.title, { color: theme.text }]}>Your dogs</Text>
+        <Text style={[styles.title, { color: theme.text }]}>My Pets</Text>
 
         {error ? (
           <View style={styles.block}>
@@ -86,7 +86,7 @@ export default function HomeScreen() {
         {dogs && dogs.length > 0 ? (
           <>
             {dogs.map((dog) => (
-              <DogCard key={dog.id} dog={dog} />
+              <PetCard key={dog.id} dog={dog} />
             ))}
             <PrimaryButton label="Add a dog" onPress={() => router.push('/dogs/new')} />
           </>
