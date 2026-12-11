@@ -10,7 +10,7 @@ type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>
 
 /** The four main screens, in order. `route` is the file name under `app/(app)/(tabs)/`. Track is the My Pets screen (`index`), the app's home. */
 const TABS = [
-  { route: 'index', label: 'Track', icon: 'trending-up' },
+  { route: 'index', label: 'Track', icon: 'heart' },
   { route: 'vet', label: 'Vet', icon: 'paw' },
   { route: 'owners', label: 'Owners', icon: 'chatbubble' },
   { route: 'profile', label: 'Profile', icon: 'person' },
