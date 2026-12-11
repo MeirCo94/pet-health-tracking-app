@@ -189,7 +189,7 @@ export function GoalForm({
         editable={!busy}
       />
 
-      {measure === 'other' ? (
+      {measure === 'other' && !unitLocked ? (
         <TextField
           label="Unit"
           value={form.unit}
@@ -198,8 +198,7 @@ export function GoalForm({
           autoComplete="off"
           placeholder="walks, cups, …"
           error={errors.unit}
-          hint={unitLocked ? 'The unit cannot change once activity is logged. Add a new goal to use a different unit.' : undefined}
-          editable={!busy && !unitLocked}
+          editable={!busy}
         />
       ) : null}
 
