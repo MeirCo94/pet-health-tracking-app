@@ -52,7 +52,7 @@ export default function HomeScreen() {
         {dogs && dogs.length === 0 ? (
           <View style={[styles.empty, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
             <Text style={[styles.emptyTitle, { color: theme.text }]}>No dogs yet</Text>
-            <Text style={{ color: theme.muted, fontSize: 14 }}>
+            <Text style={[styles.units, { color: theme.muted }]}>
               Add your first dog to start setting goals and tracking how they are doing.
             </Text>
             <PrimaryButton label="Add your first dog" onPress={() => router.push('/dogs/new')} />
@@ -72,7 +72,7 @@ export default function HomeScreen() {
                   style={[styles.card, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}
                 >
                   <Text style={[styles.cardTitle, { color: theme.text }]}>{dog.name}</Text>
-                  <Text style={{ color: theme.muted, fontSize: 14 }}>{details || 'No details yet'}</Text>
+                  <Text style={[styles.label, { color: theme.muted }]}>{details || 'No details yet'}</Text>
                 </Pressable>
               );
             })}
@@ -100,5 +100,7 @@ const styles = StyleSheet.create({
   emptyTitle: { fontSize: 16, fontWeight: '600' },
   card: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 4 },
   cardTitle: { fontSize: 16, fontWeight: '600' },
+  units: { fontSize: 16 },
+  label: { fontSize: 14, fontWeight: '600' },
   account: { marginTop: 24, paddingTop: 16, borderTopWidth: 1, gap: 12 },
 });

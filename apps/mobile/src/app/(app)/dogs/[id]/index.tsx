@@ -149,8 +149,8 @@ export default function DogScreen() {
       <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
         {rows.map(([label, value]) => (
           <View key={label} style={styles.row}>
-            <Text style={{ color: theme.muted, fontSize: 14 }}>{label}</Text>
-            <Text style={{ color: theme.text, fontSize: 16 }}>{value}</Text>
+            <Text style={[styles.label, { color: theme.muted }]}>{label}</Text>
+            <Text style={[styles.units, { color: theme.text }]}>{value}</Text>
           </View>
         ))}
       </View>
@@ -168,7 +168,7 @@ export default function DogScreen() {
 
       {goalList.goals && goalList.goals.length === 0 ? (
         <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
-          <Text style={{ color: theme.muted, fontSize: 14 }}>
+          <Text style={[styles.label, { color: theme.muted }]}>
             No goals yet. Add one, such as a daily walk, to start tracking how {dog.name} is doing.
           </Text>
         </View>
@@ -193,18 +193,18 @@ export default function DogScreen() {
           >
             <View style={styles.goalHeader}>
               <Text style={[styles.goalTitle, { color: theme.text }]}>{goal.label}</Text>
-              {!active ? <Text style={{ color: theme.muted, fontSize: 14 }}>Paused</Text> : null}
-              {progress?.met ? <Text style={{ color: theme.info, fontSize: 14, fontWeight: '600' }}>Goal met</Text> : null}
+              {!active ? <Text style={[styles.label, { color: theme.muted }]}>Paused</Text> : null}
+              {progress?.met ? <Text style={[styles.label, { color: theme.info }]}>Goal met</Text> : null}
             </View>
             {progress ? (
               <>
-                <Text style={{ color: theme.text, fontSize: 16 }}>{progress.text}</Text>
+                <Text style={[styles.units, { color: theme.text }]}>{progress.text}</Text>
                 <ProgressBar percent={progress.percent} met={progress.met} label={`${goal.label}: ${progress.text}`} />
               </>
             ) : (
-              <Text style={{ color: theme.text, fontSize: 16 }}>{formatGoalTarget(goal)}</Text>
+              <Text style={[styles.units, { color: theme.text }]}>{formatGoalTarget(goal)}</Text>
             )}
-            <Text style={{ color: theme.muted, fontSize: 14 }}>
+            <Text style={[styles.label, { color: theme.muted }]}>
               {progress ? `${formatGoalTarget(goal)} · ` : ''}
               {describeGoalSource(goal)}
             </Text>
@@ -213,7 +213,7 @@ export default function DogScreen() {
               const last = quick?.goalId === goal.id ? weekEntries.entries?.find((e) => e.id === quick.entryId) : undefined;
               return last ? (
                 <View style={styles.undoRow}>
-                  <Text style={{ color: theme.info, fontSize: 14, flexShrink: 1 }}>
+                  <Text style={[styles.label, { color: theme.info, flexShrink: 1 }]}>
                     Logged {formatAmount(last.value, goal.unit)}
                     {goal.unit ? ` ${displayUnit(goal.unit)}` : ''}
                   </Text>
@@ -232,7 +232,7 @@ export default function DogScreen() {
             })()}
             {confirming?.goalId === goal.id ? (
               <View style={styles.confirm}>
-                <Text style={{ color: theme.text, fontSize: 16 }}>
+                <Text style={[styles.units, { color: theme.text }]}>
                   {confirming.kind === 'repeat-dose'
                     ? `You have already logged ${goal.period === 'daily' ? "today's" : "this week's"} dose. Log another?`
                     : `This will meet ${goal.period === 'daily' ? "today's" : "this week's"} goal. Log ${formatQuickLabel(confirming.amount, goal.unit)}?`}
@@ -300,7 +300,10 @@ const styles = StyleSheet.create({
   avatarBlock: { alignItems: 'center', gap: 4 },
   photoLinks: { flexDirection: 'row', gap: 16 },
   undoRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  link: { fontSize: 16, fontWeight: '600', paddingVertical: 8 },
+  // The card's three text styles: goalTitle (header), units, label. Links use the label style.
+  units: { fontSize: 16 },
+  label: { fontSize: 14, fontWeight: '600' },
+  link: { fontSize: 14, fontWeight: '600', paddingVertical: 8 },
   quietRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   // Keeps the tap area at 44 pt high even though the link is plain text.
   quietLink: { minHeight: 44, textAlignVertical: 'center', lineHeight: 28 },
