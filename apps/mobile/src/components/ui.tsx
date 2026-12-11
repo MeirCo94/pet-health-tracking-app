@@ -363,7 +363,7 @@ const styles = StyleSheet.create({
   chip: { borderWidth: 2, borderRadius: 6, minHeight: 44, minWidth: 64, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   pickerRow: { alignItems: 'flex-start' },
   track: { height: 8, borderRadius: 4, overflow: 'hidden' },
-  button: { minHeight: 48, borderRadius: 6, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
+  button: { minHeight: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
   buttonText: { fontSize: 16, fontWeight: '600' },
   outlined: { borderWidth: 2 },
   field: { gap: 8 },

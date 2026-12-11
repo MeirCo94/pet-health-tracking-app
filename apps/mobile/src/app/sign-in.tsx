@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
   input: { borderWidth: 2, borderRadius: 6, paddingHorizontal: 16, paddingVertical: 12, fontSize: 16 },
   fieldError: { fontSize: 14 },
   notice: { fontSize: 14 },
-  primaryButton: { minHeight: 48, borderRadius: 6, borderWidth: 2, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
+  primaryButton: { minHeight: 48, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
   primaryButtonText: { fontSize: 16, fontWeight: '600' },
   switchButton: { alignItems: 'center', paddingVertical: 8 },
 });
