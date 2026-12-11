@@ -3,16 +3,16 @@ import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { DogAvatar } from '../../components/DogAvatar';
-import { Text } from '../../components/Text';
+import { DogAvatar } from '../../../components/DogAvatar';
+import { Text } from '../../../components/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ErrorMessage, PrimaryButton, SecondaryButton } from '../../components/ui';
-import { useSession } from '../../lib/auth';
-import { usePhotoUrl } from '../../lib/dogPhotos';
-import { supabase } from '../../lib/supabase';
-import { useTheme } from '../../lib/theme';
-import { textLabel, textUnits } from '../../lib/typography';
-import { useDogs } from '../../lib/useDogs';
+import { ErrorMessage, PrimaryButton, SecondaryButton } from '../../../components/ui';
+import { useSession } from '../../../lib/auth';
+import { usePhotoUrl } from '../../../lib/dogPhotos';
+import { supabase } from '../../../lib/supabase';
+import { useTheme } from '../../../lib/theme';
+import { textLabel, textUnits } from '../../../lib/typography';
+import { useDogs } from '../../../lib/useDogs';
 
 const AVATAR_SIZE = 48;
 const SIGN_OUT_FAILED = 'Could not sign out. Check your connection and try again.';
@@ -95,7 +95,6 @@ export default function HomeScreen() {
         <View style={[styles.account, { borderTopColor: theme.borderSubtle }]}>
           <Text style={[textLabel, { color: theme.muted }]}>Signed in as {session?.user.email ?? 'unknown'}</Text>
           {signOutError ? <ErrorMessage>{signOutError}</ErrorMessage> : null}
-          <SecondaryButton label="Settings" onPress={() => router.push('/settings')} />
           <SecondaryButton label={signingOut ? 'Signing out…' : 'Sign out'} onPress={signOut} disabled={signingOut} />
         </View>
       </ScrollView>

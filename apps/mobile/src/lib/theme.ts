@@ -21,6 +21,8 @@ export interface Theme {
   border: string;
   /** Quieter outline for cards and divider lines. */
   borderSubtle: string;
+  /** Tab bar and search field fill, a step darker than `background`. */
+  bar: string;
   /** Brand text and selected state. */
   primary: string;
   primaryText: string;
@@ -48,6 +50,7 @@ const light: Theme = {
   muted: '#4a4a4a',
   border: '#4400ba',
   borderSubtle: '#a070ec',
+  bar: '#e6b80f',
   primary: '#4400ba',
   primaryText: '#fdfdfd',
   action: '#fdfdfd',
@@ -70,6 +73,7 @@ const dark: Theme = {
   muted: '#d9ccff',
   border: '#f4ca11',
   borderSubtle: '#a47af0',
+  bar: '#38009a',
   primary: '#f4ca11',
   primaryText: '#4400ba',
   action: '#f4ca11',
