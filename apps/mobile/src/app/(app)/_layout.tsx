@@ -8,15 +8,16 @@ export default function AppLayout() {
       screenOptions={{
         headerStyle: { backgroundColor: theme.background },
         headerTintColor: theme.text,
+        headerTitleStyle: { fontFamily: 'Inter_600SemiBold' },
         headerShadowVisible: false,
         contentStyle: { backgroundColor: theme.background },
       }}
     >
-      <Stack.Screen name="index" options={{ headerShown: false }} />
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="settings" options={{ title: 'Settings' }} />
-      <Stack.Screen name="dogs/new" options={{ title: 'Add dog' }} />
+      <Stack.Screen name="dogs/new" options={{ title: 'Add pet' }} />
       <Stack.Screen name="dogs/[id]/index" options={{ title: '' }} />
-      <Stack.Screen name="dogs/[id]/edit" options={{ title: 'Edit dog' }} />
+      <Stack.Screen name="dogs/[id]/edit" options={{ title: 'Edit pet' }} />
       <Stack.Screen name="dogs/[id]/goals/new" options={{ title: 'Add goal' }} />
       <Stack.Screen name="dogs/[id]/goals/[goalId]" options={{ title: 'Edit goal' }} />
       <Stack.Screen name="dogs/[id]/log/[goalId]" options={{ title: 'Log activity' }} />

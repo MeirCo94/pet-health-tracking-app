@@ -1,10 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../../../../../components/Text';
 import { ErrorMessage, SecondaryButton } from '../../../../../components/ui';
 import { GoalForm } from '../../../../../components/GoalForm';
 import { deleteGoal, updateGoal } from '../../../../../lib/goals';
 import { useTheme } from '../../../../../lib/theme';
+import { textUnits } from '../../../../../lib/typography';
 import { useGoalEntryCount } from '../../../../../lib/useEntries';
 import { useGoal } from '../../../../../lib/useGoals';
 
@@ -43,7 +45,7 @@ export default function EditGoalScreen() {
   if (!goal) {
     return (
       <View style={styles.container}>
-        <Text style={{ color: theme.text, fontSize: 18 }}>Goal not found.</Text>
+        <Text style={[textUnits, { color: theme.text }]}>Goal not found.</Text>
         <SecondaryButton label="Go back" onPress={() => router.back()} />
       </View>
     );
@@ -82,10 +84,10 @@ export default function EditGoalScreen() {
         }}
       />
 
-      <View style={[styles.danger, { borderTopColor: theme.border }]}>
+      <View style={[styles.danger, { borderTopColor: theme.borderSubtle }]}>
         {confirming ? (
           <View style={styles.confirm}>
-            <Text style={{ color: theme.text, fontSize: 15 }}>
+            <Text style={[textUnits, { color: theme.text }]}>
               Delete “{goal.label}”? Anything already logged for it is kept, but no longer linked to this goal. This cannot be undone.
             </Text>
             {deleteError ? <ErrorMessage>{deleteError}</ErrorMessage> : null}
@@ -102,7 +104,7 @@ export default function EditGoalScreen() {
 
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 16, maxWidth: 560, width: '100%', alignSelf: 'center' },
-  loading: { marginTop: 48 },
+  loading: { marginTop: 32 },
   danger: { marginTop: 24, paddingTop: 20, borderTopWidth: 1 },
   confirm: { gap: 12 },
 });
