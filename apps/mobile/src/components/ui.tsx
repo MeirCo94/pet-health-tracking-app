@@ -3,7 +3,7 @@ import { adjustValue, displayUnit, formatAmount, isTimeUnit, maskTimeInput, pars
 import { createElement, type ReactNode } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, View, type TextInputProps } from 'react-native';
 import { Text, TextInput } from './Text';
-import { useTheme } from '../lib/theme';
+import { shadowSm, useTheme } from '../lib/theme';
 import { textLabel, textUnits } from '../lib/typography';
 
 export function PrimaryButton({
@@ -22,7 +22,7 @@ export function PrimaryButton({
       accessibilityState={{ disabled: busy }}
       disabled={busy}
       onPress={onPress}
-      style={[styles.button, styles.outlined, { backgroundColor: theme.action, borderColor: theme.border, opacity: busy ? 0.7 : 1 }]}
+      style={[styles.button, styles.outlined, shadowSm, { backgroundColor: theme.action, borderColor: theme.border, opacity: busy ? 0.7 : 1 }]}
     >
       {busy ? (
         <ActivityIndicator color={theme.onAction} />

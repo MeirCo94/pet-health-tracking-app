@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../components/Text';
 import { supabase } from '../lib/supabase';
-import { useTheme } from '../lib/theme';
+import { shadowSm, useTheme } from '../lib/theme';
 import { textLabel } from '../lib/typography';
 
 type Notice = { kind: 'error' | 'info'; text: string };
@@ -126,7 +126,7 @@ export default function SignInScreen() {
           accessibilityState={{ disabled: busy }}
           onPress={submit}
           disabled={busy}
-          style={[styles.primaryButton, { backgroundColor: theme.action, borderColor: theme.border, opacity: busy ? 0.7 : 1 }]}
+          style={[styles.primaryButton, shadowSm, { backgroundColor: theme.action, borderColor: theme.border, opacity: busy ? 0.7 : 1 }]}
         >
           {busy ? (
             <ActivityIndicator color={theme.onAction} />

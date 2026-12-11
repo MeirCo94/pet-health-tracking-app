@@ -84,3 +84,12 @@ const dark: Theme = {
 export function useTheme(): Theme {
   return useColorScheme() === 'dark' ? dark : light;
 }
+
+/** shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2). Used on the filled button only. */
+export const shadowSm = {
+  shadowColor: '#000000',
+  shadowOffset: { width: 0, height: 1 },
+  shadowOpacity: 0.2,
+  shadowRadius: 1,
+  elevation: 1,
+} as const;
