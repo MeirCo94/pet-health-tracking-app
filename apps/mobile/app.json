@@ -25,7 +25,8 @@
     },
     "scheme": "watchdog",
     "plugins": [
-      "expo-router"
+      "expo-router",
+      "expo-status-bar"
     ]
   }
 }
