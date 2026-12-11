@@ -5,6 +5,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 import { Text, TextInput } from '../components/Text';
 import { supabase } from '../lib/supabase';
 import { useTheme } from '../lib/theme';
+import { textLabel } from '../lib/typography';
 
 type Notice = { kind: 'error' | 'info'; text: string };
 
@@ -137,7 +138,7 @@ export default function SignInScreen() {
         </Pressable>
 
         <Pressable accessibilityRole="button" onPress={switchMode} disabled={busy} style={styles.switchButton}>
-          <Text style={{ color: theme.primary, fontSize: 16 }}>
+          <Text style={[textLabel, { color: theme.primary }]}>
             {isSignUp ? 'Already have an account? Sign in' : 'New here? Create an account'}
           </Text>
         </Pressable>

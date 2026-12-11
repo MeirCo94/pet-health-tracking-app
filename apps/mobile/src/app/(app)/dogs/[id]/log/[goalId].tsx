@@ -16,6 +16,7 @@ import { Text } from '../../../../../components/Text';
 import { DateField, ErrorMessage, PrimaryButton, ProgressBar, SecondaryButton, TextField } from '../../../../../components/ui';
 import { createEntry, deleteEntry } from '../../../../../lib/entries';
 import { useTheme } from '../../../../../lib/theme';
+import { textLabel, textUnits } from '../../../../../lib/typography';
 import { useWeekEntries } from '../../../../../lib/useEntries';
 import { useGoal } from '../../../../../lib/useGoals';
 
@@ -71,7 +72,7 @@ export default function LogScreen() {
   if (!goal || goal.dogId !== dogId) {
     return (
       <View style={styles.container}>
-        <Text style={{ color: theme.text, fontSize: 16 }}>Goal not found.</Text>
+        <Text style={[textUnits, { color: theme.text }]}>Goal not found.</Text>
         <SecondaryButton label="Go back" onPress={() => router.back()} />
       </View>
     );
@@ -80,7 +81,7 @@ export default function LogScreen() {
   if (goal.status !== 'active') {
     return (
       <View style={styles.container}>
-        <Text style={{ color: theme.text, fontSize: 16 }}>{goal.label} is paused.</Text>
+        <Text style={[textUnits, { color: theme.text }]}>{goal.label} is paused.</Text>
         <Text style={{ color: theme.muted }}>Set it back to active to log activity.</Text>
         <SecondaryButton label="Go back" onPress={() => router.back()} />
       </View>
@@ -129,9 +130,9 @@ export default function LogScreen() {
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       <Text style={[styles.title, { color: theme.text }]}>{goal.label}</Text>
       <View style={styles.block}>
-        <Text style={{ color: theme.text, fontSize: 16 }}>{progress.text}</Text>
+        <Text style={[textUnits, { color: theme.text }]}>{progress.text}</Text>
         <ProgressBar percent={progress.percent} met={progress.met} label={progress.text} />
-        {progress.met ? <Text style={{ color: theme.info, fontSize: 14, fontWeight: '600' }}>Goal met</Text> : null}
+        {progress.met ? <Text style={[textUnits, { color: theme.info }]}>Goal met</Text> : null}
       </View>
 
       <View style={styles.block}>
@@ -185,11 +186,11 @@ export default function LogScreen() {
           {logged.map((entry) => (
             <View key={entry.id} style={styles.entryRow}>
               <View style={styles.entryText}>
-                <Text style={{ color: theme.text, fontSize: 16 }}>
+                <Text style={[textUnits, { color: theme.text }]}>
                   {formatAmount(entry.value, goal.unit)}
                   {unit ? ` ${unit}` : ''}
                 </Text>
-                <Text style={{ color: theme.muted, fontSize: 14 }}>
+                <Text style={[textLabel, { color: theme.muted }]}>
                   {timeLabel(entry.loggedAt)}
                   {entry.note ? ` · ${entry.note}` : ''}
                 </Text>

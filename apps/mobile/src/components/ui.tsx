@@ -4,6 +4,7 @@ import { createElement, type ReactNode } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, View, type TextInputProps } from 'react-native';
 import { Text, TextInput } from './Text';
 import { useTheme } from '../lib/theme';
+import { textLabel, textUnits } from '../lib/typography';
 
 export function PrimaryButton({
   label,
@@ -221,7 +222,7 @@ export function DateField({
         }
         style={[styles.input, { borderColor: error ? theme.error : theme.border, backgroundColor: theme.surface, opacity: disabled ? 0.6 : 1 }]}
       >
-        <Text style={{ color: theme.onSurface, fontSize: 16 }}>{text}</Text>
+        <Text style={[textUnits, { color: theme.onSurface }]}>{text}</Text>
       </Pressable>
     );
   }
@@ -333,7 +334,7 @@ export function AmountStepper({
         </Pressable>
       </View>
       {unit ? (
-        <Text style={{ color: theme.muted, fontSize: 14, textAlign: 'center' }}>
+        <Text style={[textLabel, { color: theme.muted, textAlign: 'center' }]}>
           {isTimeUnit(unit) ? 'hours : minutes' : unit}
         </Text>
       ) : null}

@@ -6,6 +6,7 @@ import { DogForm } from '../../../../components/DogForm';
 import { ErrorMessage, SecondaryButton } from '../../../../components/ui';
 import { deleteDog, updateDog } from '../../../../lib/dogs';
 import { useTheme } from '../../../../lib/theme';
+import { textUnits } from '../../../../lib/typography';
 import { useDog } from '../../../../lib/useDogs';
 
 export default function EditDogScreen() {
@@ -33,7 +34,7 @@ export default function EditDogScreen() {
   if (!dog) {
     return (
       <View style={styles.container}>
-        <Text style={{ color: theme.text, fontSize: 16 }}>Dog not found.</Text>
+        <Text style={[textUnits, { color: theme.text }]}>Dog not found.</Text>
         <SecondaryButton label="Back to your dogs" onPress={() => router.dismissAll()} />
       </View>
     );
@@ -66,7 +67,7 @@ export default function EditDogScreen() {
       <View style={[styles.danger, { borderTopColor: theme.borderSubtle }]}>
         {confirming ? (
           <View style={styles.confirm}>
-            <Text style={{ color: theme.text, fontSize: 16 }}>
+            <Text style={[textUnits, { color: theme.text }]}>
               Delete {dog.name}? This also deletes their goals and logged entries, and it cannot be undone.
             </Text>
             {deleteError ? <ErrorMessage>{deleteError}</ErrorMessage> : null}

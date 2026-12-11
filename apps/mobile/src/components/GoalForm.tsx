@@ -24,6 +24,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from './Text';
 import { useTheme } from '../lib/theme';
+import { textUnits } from '../lib/typography';
 import { ChoiceGroup, ErrorMessage, PrimaryButton, TextField } from './ui';
 
 const CUSTOM = 'custom';
@@ -224,7 +225,7 @@ export function GoalForm({
             error={errors.prescribedBy}
             editable={!busy}
           />
-          <Text style={{ color: theme.muted, fontSize: 14 }}>
+          <Text style={[textUnits, { color: theme.muted }]}>
             Enter the target exactly as your vet gave it. Watchdog tracks activity and does not give medical advice.
           </Text>
         </>

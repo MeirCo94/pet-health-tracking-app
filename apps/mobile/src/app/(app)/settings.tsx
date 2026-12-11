@@ -7,6 +7,7 @@ import { deleteAccount, finishSignOut, loadAccountExport } from '../../lib/accou
 import { useSession } from '../../lib/auth';
 import { saveExport } from '../../lib/exportFile';
 import { useTheme } from '../../lib/theme';
+import { textLabel, textUnits } from '../../lib/typography';
 
 export default function SettingsScreen() {
   const theme = useTheme();
@@ -77,7 +78,7 @@ export default function SettingsScreen() {
       <ScrollView contentContainerStyle={styles.container}>
         <View style={styles.block}>
           <Text style={[styles.heading, { color: theme.text }]}>Your account has been deleted</Text>
-          <Text style={{ color: theme.muted, fontSize: 14 }}>
+          <Text style={[textUnits, { color: theme.muted }]}>
             Your dogs, goals and logged activity are gone. This device still has to finish signing out.
           </Text>
           {signOutError ? <ErrorMessage>{signOutError}</ErrorMessage> : null}
@@ -91,22 +92,22 @@ export default function SettingsScreen() {
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       <View style={styles.block}>
         <Text style={[styles.heading, { color: theme.text }]}>Account</Text>
-        <Text style={{ color: theme.muted, fontSize: 14 }}>Signed in as {email ?? 'unknown'}</Text>
+        <Text style={[textLabel, { color: theme.muted }]}>Signed in as {email ?? 'unknown'}</Text>
       </View>
 
       <View style={styles.block}>
         <Text style={[styles.heading, { color: theme.text }]}>Your data</Text>
-        <Text style={{ color: theme.muted, fontSize: 14 }}>
+        <Text style={[textUnits, { color: theme.muted }]}>
           Download everything saved for your account: your dogs, goals and logged activity, as one file you can keep.
         </Text>
         {exportError ? <ErrorMessage>{exportError}</ErrorMessage> : null}
-        {exportNote ? <Text style={{ color: theme.info, fontSize: 14 }}>{exportNote}</Text> : null}
+        {exportNote ? <Text style={[textUnits, { color: theme.info }]}>{exportNote}</Text> : null}
         <PrimaryButton label="Export my data" onPress={exportData} busy={exporting} />
       </View>
 
       <View style={[styles.block, styles.danger, { borderTopColor: theme.borderSubtle }]}>
         <Text style={[styles.heading, { color: theme.text }]}>Delete account</Text>
-        <Text style={{ color: theme.muted, fontSize: 14 }}>
+        <Text style={[textUnits, { color: theme.muted }]}>
           This permanently deletes your account and all of your dogs, goals and logged activity. It cannot be undone.
           Export your data first if you want a copy.
         </Text>

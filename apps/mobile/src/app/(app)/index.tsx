@@ -9,6 +9,7 @@ import { ErrorMessage, PrimaryButton, SecondaryButton } from '../../components/u
 import { useSession } from '../../lib/auth';
 import { supabase } from '../../lib/supabase';
 import { useTheme } from '../../lib/theme';
+import { textLabel, textUnits } from '../../lib/typography';
 import { useDogs } from '../../lib/useDogs';
 
 const SIGN_OUT_FAILED = 'Could not sign out. Check your connection and try again.';
@@ -52,7 +53,7 @@ export default function HomeScreen() {
         {dogs && dogs.length === 0 ? (
           <View style={[styles.empty, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
             <Text style={[styles.emptyTitle, { color: theme.text }]}>No dogs yet</Text>
-            <Text style={[styles.units, { color: theme.muted }]}>
+            <Text style={[textUnits, { color: theme.muted }]}>
               Add your first dog to start setting goals and tracking how they are doing.
             </Text>
             <PrimaryButton label="Add your first dog" onPress={() => router.push('/dogs/new')} />
@@ -72,7 +73,7 @@ export default function HomeScreen() {
                   style={[styles.card, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}
                 >
                   <Text style={[styles.cardTitle, { color: theme.text }]}>{dog.name}</Text>
-                  <Text style={[styles.label, { color: theme.muted }]}>{details || 'No details yet'}</Text>
+                  <Text style={[textLabel, { color: theme.muted }]}>{details || 'No details yet'}</Text>
                 </Pressable>
               );
             })}
@@ -81,7 +82,7 @@ export default function HomeScreen() {
         ) : null}
 
         <View style={[styles.account, { borderTopColor: theme.borderSubtle }]}>
-          <Text style={{ color: theme.muted, fontSize: 14 }}>Signed in as {session?.user.email ?? 'unknown'}</Text>
+          <Text style={[textLabel, { color: theme.muted }]}>Signed in as {session?.user.email ?? 'unknown'}</Text>
           {signOutError ? <ErrorMessage>{signOutError}</ErrorMessage> : null}
           <SecondaryButton label="Settings" onPress={() => router.push('/settings')} />
           <SecondaryButton label={signingOut ? 'Signing out…' : 'Sign out'} onPress={signOut} disabled={signingOut} />
@@ -100,7 +101,5 @@ const styles = StyleSheet.create({
   emptyTitle: { fontSize: 16, fontWeight: '600' },
   card: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 4 },
   cardTitle: { fontSize: 16, fontWeight: '600' },
-  units: { fontSize: 16 },
-  label: { fontSize: 14, fontWeight: '600' },
   account: { marginTop: 24, paddingTop: 16, borderTopWidth: 1, gap: 12 },
 });

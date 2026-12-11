@@ -6,6 +6,7 @@ import { ErrorMessage, SecondaryButton } from '../../../../../components/ui';
 import { GoalForm } from '../../../../../components/GoalForm';
 import { deleteGoal, updateGoal } from '../../../../../lib/goals';
 import { useTheme } from '../../../../../lib/theme';
+import { textUnits } from '../../../../../lib/typography';
 import { useGoalEntryCount } from '../../../../../lib/useEntries';
 import { useGoal } from '../../../../../lib/useGoals';
 
@@ -44,7 +45,7 @@ export default function EditGoalScreen() {
   if (!goal) {
     return (
       <View style={styles.container}>
-        <Text style={{ color: theme.text, fontSize: 16 }}>Goal not found.</Text>
+        <Text style={[textUnits, { color: theme.text }]}>Goal not found.</Text>
         <SecondaryButton label="Go back" onPress={() => router.back()} />
       </View>
     );
@@ -86,7 +87,7 @@ export default function EditGoalScreen() {
       <View style={[styles.danger, { borderTopColor: theme.borderSubtle }]}>
         {confirming ? (
           <View style={styles.confirm}>
-            <Text style={{ color: theme.text, fontSize: 16 }}>
+            <Text style={[textUnits, { color: theme.text }]}>
               Delete “{goal.label}”? Anything already logged for it is kept, but no longer linked to this goal. This cannot be undone.
             </Text>
             {deleteError ? <ErrorMessage>{deleteError}</ErrorMessage> : null}

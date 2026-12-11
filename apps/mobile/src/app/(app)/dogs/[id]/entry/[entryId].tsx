@@ -17,6 +17,7 @@ import { AmountStepper, DateField, ErrorMessage, PrimaryButton, SecondaryButton,
 import { deleteEntry, getEntry, updateEntry } from '../../../../../lib/entries';
 import { getGoal } from '../../../../../lib/goals';
 import { useTheme } from '../../../../../lib/theme';
+import { textUnits } from '../../../../../lib/typography';
 
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -62,7 +63,7 @@ export default function EditEntryScreen() {
   if (!entry || entry.dogId !== dogId) {
     return (
       <View style={styles.container}>
-        <Text style={{ color: theme.text, fontSize: 16 }}>Entry not found.</Text>
+        <Text style={[textUnits, { color: theme.text }]}>Entry not found.</Text>
         <Text style={{ color: theme.muted }}>It may have been removed.</Text>
         <SecondaryButton label="Go back" onPress={() => router.back()} />
       </View>
@@ -71,7 +72,7 @@ export default function EditEntryScreen() {
   if (entry.source !== 'manual') {
     return (
       <View style={styles.container}>
-        <Text style={{ color: theme.text, fontSize: 16 }}>This entry came from a device.</Text>
+        <Text style={[textUnits, { color: theme.text }]}>This entry came from a device.</Text>
         <Text style={{ color: theme.muted }}>Only entries you logged by hand can be edited.</Text>
         <SecondaryButton label="Go back" onPress={() => router.back()} />
       </View>

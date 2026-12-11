@@ -22,12 +22,13 @@ Rules:
 - **A status that states a result is units.** "Goal met" reads like a value, so it is units in `info`. A status that describes state ("Paused") is a label.
 - **Page-level text sits outside the groups.** Screen titles are `header` (28 / 700) and the large amount in the stepper is `hero` (36 / 400). These are not part of a card's three.
 - **Buttons, inputs and choice pills have their own styles** (`button`, `body`, `label`) set in `apps/mobile/src/components/ui.tsx`. Use those components instead of styling text by hand.
+- Form fields keep their own hint and error text (14 / 400, the `small` style) inside `ui.tsx`. The dog avatar's initial scales with the avatar size. These are the only exceptions.
 - No other sizes or weights. The app only has 14, 16, 28 and 36.
 
 ## How to apply
 
 1. Find the group and list the text it shows. Give each piece a role from the table.
-2. Use the shared styles. In a screen's `StyleSheet`, name them for the role (`goalTitle` or `cardTitle`, `units`, `label`) with the values above, and use `Text` from `src/components/Text.tsx` (it maps weight to the Inter family).
+2. Use the shared styles from `apps/mobile/src/lib/typography.ts`: `textHeader`, `textUnits` and `textLabel`, set with the color at the call site, e.g. `style={[textUnits, { color: theme.text }]}`. Use `Text` from `src/components/Text.tsx` (it maps weight to the Inter family).
 3. If a piece fits no role, change the content or merge it with a neighbour. Do not add a fourth style.
 4. Keep tap targets at least 44 pt. When a link shrinks to the label style, keep its `minHeight` or padding.
 
@@ -36,6 +37,7 @@ Rules:
 ```bash
 # Any size or weight outside the allowed set
 grep -rn "fontSize" apps/mobile/src --include=*.tsx | grep -v -E "fontSize: (14|16|28|36)\b"
+grep -rn "fontSize: 14" apps/mobile/src --include=*.tsx   # should only be in ui.tsx, sign-in.tsx and typography.ts
 grep -rn "fontWeight" apps/mobile/src --include=*.tsx | grep -v -E "'(400|600|700)'"
 
 # Inline text styles that should use a named role instead
